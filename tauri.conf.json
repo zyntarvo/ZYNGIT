@@ -1,0 +1,71 @@
+{
+  "productName": "ZYNGIT",
+  "version": "0.4.3",
+  "identifier": "app.zyngit.desktop",
+  "build": {
+    "frontendDist": "ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "ZYNGIT",
+        "width": 1440,
+        "height": 920,
+        "minWidth": 980,
+        "minHeight": 640,
+        "visible": false,
+        "center": true,
+        "decorations": false,
+        "backgroundColor": "#0a0c11",
+        "backgroundThrottling": "disabled",
+        "dragDropEnabled": false
+      },
+      {
+        "label": "toast",
+        "title": "ZYNGIT • Notification",
+        "url": "toast.html",
+        "width": 400,
+        "height": 174,
+        "visible": false,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "resizable": false,
+        "focus": false,
+        "focusable": false,
+        "dragDropEnabled": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://avatars.githubusercontent.com https://raw.githubusercontent.com https://github.com https://user-images.githubusercontent.com https://camo.githubusercontent.com https://private-user-images.githubusercontent.com https://img.shields.io https://shields.io https://badgen.net https://i.ytimg.com https://img.youtube.com https://objects.githubusercontent.com https://github.githubassets.com; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'",
+      "capabilities": [
+        {
+          "identifier": "desktop",
+          "windows": [
+            "main",
+            "toast"
+          ],
+          "permissions": [
+            "core:event:allow-listen",
+            "core:event:allow-unlisten",
+            "core:window:allow-start-dragging",
+            "core:window:allow-toggle-maximize",
+            "core:window:allow-minimize",
+            "core:window:allow-close"
+          ]
+        }
+      ]
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": [
+      "icons/icon.ico",
+      "icons/icon.png"
+    ]
+  }
+}

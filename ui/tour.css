@@ -1,0 +1,310 @@
+.loginGuide {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #b6c5f4;
+}
+.loginGuide svg {
+  flex-shrink: 0;
+}
+dialog .tourLaunch {
+  color: #c2ceff;
+  border-color: #46517b;
+  background: linear-gradient(120deg, #242e4f, #272341);
+}
+#guide[open] {
+  margin: 0;
+  inset: 0;
+  position: fixed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: row;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  overflow: hidden;
+  gap: 24px;
+  padding: 24px;
+  background: transparent;
+  animation: none;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+}
+#guide::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+#guide.centerTip,
+#guide.withScene {
+  background: #040711c9;
+  backdrop-filter: blur(4px);
+}
+.guideHalo {
+  position: absolute;
+  border-radius: 15px;
+  border: 2px solid #93afff;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 4px #768dff27,
+    0 0 25px #7994ff47,
+    0 0 0 250vmax #03050bc9;
+  transition:
+    top 0.25s,
+    left 0.25s,
+    width 0.25s,
+    height 0.25s;
+}
+.guideTip,
+.guideExample {
+  position: relative;
+  background: linear-gradient(140deg, #212943, #161b29 52%, #151824);
+  border: 1px solid #424c69;
+  border-radius: 21px;
+  box-shadow:
+    0 24px 90px #01030988,
+    0 3px 14px #090c1966;
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+}
+.guideTip {
+  position: absolute;
+  z-index: 2;
+  padding: 16px 23px 20px;
+  width: min(384px, 42vw);
+  scrollbar-width: thin;
+}
+.withScene .guideTip,
+.centerTip .guideTip {
+  position: relative;
+  left: auto;
+  top: auto;
+  flex-shrink: 0;
+}
+.chapterNav {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+.chapterNav button {
+  flex: 1;
+  height: 15px;
+  display: grid;
+  align-items: center;
+  padding: 0;
+}
+.chapterNav button:after {
+  content: "";
+  height: 3px;
+  background: #414960;
+  border-radius: 4px;
+  transition: background 0.15s;
+}
+.chapterNav .past:after {
+  background: #798bdb;
+}
+.chapterNav .here:after,
+.chapterNav button:hover:after {
+  background: linear-gradient(100deg, #54dcff, #9a81ff);
+  box-shadow: 0 0 12px #64aeff83;
+}
+.guideMeta {
+  font-size: 12px;
+  gap: 10px;
+  letter-spacing: 0.5px;
+  color: #aab6d0;
+  font-variant-numeric: tabular-nums;
+}
+.guideMeta b {
+  color: #b9c9ff;
+}
+.guideGlyph {
+  display: grid;
+  place-items: center;
+  width: 33px;
+  height: 33px;
+  background: #323d65;
+  border: 1px solid #465680;
+  border-radius: 11px;
+  color: #a8c7ff;
+}
+#guideHeading {
+  font-size: 21px;
+  letter-spacing: -0.55px;
+  line-height: 1.28;
+  margin: 15px 0 8px;
+}
+.guideTip p {
+  font-size: 14px;
+  line-height: 1.62;
+  color: #c0c9df;
+  margin: 0;
+  animation: guideEnter 0.2s ease-out;
+}
+.guideMoves {
+  margin-top: 20px;
+  gap: 9px;
+  padding-top: 17px;
+  border-top: 1px solid #ffffff16;
+}
+.guideMoves .skipTour {
+  color: #acb7d1;
+  font-size: 13px;
+  padding: 7px 0;
+}
+.guideMoves .skipTour:hover {
+  color: white;
+}
+.guideMoves .btn {
+  padding: 0 15px;
+  min-height: 36px;
+}
+.guideMoves .primary {
+  min-width: 91px;
+}
+#guide button:focus-visible {
+  outline: 2px solid #bdceff;
+  outline-offset: 2px;
+}
+.guideExample {
+  width: min(760px, calc(100vw - 470px));
+  padding: 20px;
+  animation: guideEnter 0.2s ease-out;
+}
+.guideExample.editor {
+  height: min(560px, 88vh);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.guideExample .editgrid {
+  flex: 1;
+  min-height: 0;
+}
+.lessonHead {
+  gap: 9px;
+  min-height: 26px;
+  color: #e1e9ff;
+  font-size: 15px;
+  font-weight: 720;
+}
+.lessonHead svg {
+  color: #a3b8ff;
+}
+.guideTabs {
+  gap: 7px;
+}
+.guideTabs .active,
+.guideExample .marked {
+  outline: 1px solid #849bff;
+  outline-offset: 1px;
+  background: #2a3558;
+  color: #d6e2ff;
+  box-shadow: 0 0 16px #7794ff23;
+}
+.guideExample .editor .code {
+  width: 100%;
+  padding: 17px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.guideExample #rich,
+.guideExample .mdframe {
+  padding: 12px 20px;
+}
+.guideExample .lessonCommit {
+  border-radius: 10px;
+  gap: 10px;
+}
+.lessonCommit button {
+  flex-shrink: 0;
+}
+.lessonCommit .field {
+  width: 100px;
+}
+#guide .lessonCommit .btn:disabled {
+  opacity: 0.7;
+}
+.guideExample #insertPanel {
+  flex-wrap: wrap;
+}
+.guideExample #insertPanel input {
+  min-width: 80px;
+  flex: 1;
+}
+.guideExample.options,
+.guideExample.guideFeed {
+  max-width: 470px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  overflow: hidden;
+  max-height: 86vh;
+}
+.guideExample .guideSettings {
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 4px;
+}
+.guideSettings .nav {
+  margin: 3px 0;
+}
+.guideExample.guideFeed .timeline {
+  max-height: 54vh;
+}
+.guideExample.weather {
+  max-width: 600px;
+}
+.guideExample .season {
+  margin: 14px 0;
+}
+.skyWindow .card {
+  height: 197px;
+  cursor: crosshair;
+}
+.skyWindow .intro {
+  gap: 13px;
+}
+.skyWindow .brand {
+  width: auto;
+}
+.skyWindow .card .desc {
+  margin-top: auto;
+}
+#guide .skyWindow .metrics {
+  display: flex;
+  margin: 0;
+  justify-content: space-around;
+  align-items: center;
+  padding: 16px 8px;
+}
+@keyframes guideEnter {
+  from {
+    opacity: 0.45;
+    transform: translateY(5px);
+  }
+}
+@media (max-width: 1100px) {
+  .guideTip {
+    width: 350px;
+    padding: 14px 18px 18px;
+  }
+  .guideExample {
+    width: calc(100vw - 426px);
+    padding: 15px;
+  }
+  .guideMoves .btn {
+    padding: 0 12px;
+  }
+  .guideTabs .btn {
+    padding: 0 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #guide * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

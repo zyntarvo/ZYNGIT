@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="36" height="36" fill="none">
+ <defs>
+  <linearGradient id="ice" x1="6" y1="5" x2="24" y2="32" gradientUnits="userSpaceOnUse">
+   <stop stop-color="#75faff"/><stop offset=".37" stop-color="#49beff"/><stop offset=".64" stop-color="#727aff"/><stop offset="1" stop-color="#d696ff"/>
+  </linearGradient>
+  <linearGradient id="facet" x1="8" y1="25" x2="29" y2="8" gradientUnits="userSpaceOnUse">
+   <stop stop-color="#a5abff"/><stop offset="1" stop-color="#cdfaff"/>
+  </linearGradient>
+ </defs>
+ <path d="M7 6.5H28.5L6.5 29H22.8" stroke="url(#ice)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M5.2 26.5 22 9.4h5.2L10.4 26.5Z" fill="url(#facet)" opacity=".44"/>
+ <path class="trace" d="M7 6.5H28.5L6.5 29H22.8" stroke="#efffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0" stroke-dasharray="0 120"/>
+ <circle cx="6.8" cy="6.5" r="5" fill="#74ecff"/>
+ <circle cx="6.8" cy="6.5" r="2.15" fill="#142044"/>
+ <circle cx="22.8" cy="29" r="5" fill="#ce97ff"/>
+ <circle class="node" cx="22.8" cy="29" r="2.2" fill="#241644"/>
+ <g stroke-linecap="round" stroke-width="2.15">
+  <path class="signal" d="M23.4 21a8 8 0 0 1 7.4 7.4" stroke="#a1aaff"/>
+  <path class="signal outer" d="M25.7 17.4a12 12 0 0 1 8.98 10.5" stroke="#76dfff"/>
+ </g>
+</svg>

@@ -1,0 +1,11 @@
+{
+  "dependencies": {
+    "dompurify": "3.5.2",
+    "marked": "18.4.4",
+    "prettier": "3.10.3",
+    "turndown": "7.2.5"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2"
+  }
+}
