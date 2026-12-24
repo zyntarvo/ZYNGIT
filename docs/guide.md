@@ -1,16 +1,16 @@
 # ZYNGIT for Windows
 
-[Download v0.5.1](https://github.com/zyntarvo/ZYNGIT/releases/tag/v0.5.1) · [Screenshots](../README.md#inside-zyngit)
+[Download v0.5.2](https://github.com/zyntarvo/ZYNGIT/releases/tag/v0.5.2) · [Screenshots](../README.md#inside-zyngit)
 
 ## Verify the download
 
 Download the Windows ZIP and `SHA256SUMS.txt` from the same release. Check the archive before extracting it.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\ZYNGIT-0.5.1-Windows-x64.zip
+Get-FileHash -Algorithm SHA256 .\ZYNGIT-0.5.2-Windows-x64.zip
 ```
 
-Compare the result with the line for the ZIP. The Windows build is unsigned. Extract the entire archive and keep both EXE files and the loader DLL together. If the app does not start, check that the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) is installed. To update, quit the app from the tray before replacing the folder. If you move it, toggle Windows startup off and back on to update the path.
+Compare the result with the line for the ZIP. The Windows build is unsigned. Extract the entire archive and keep both EXE files and the loader DLL together. If the app does not start, check that the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) is installed. To update, uninstall the optional agent in Settings if enabled, quit the app from the tray, then replace the program files. Reinstall the agent if you want alerts after quitting. If you move it, toggle Windows startup off and back on to update the path.
 
 ## GitHub access
 
@@ -18,7 +18,7 @@ Use [GitHub's token settings](https://github.com/settings/personal-access-tokens
 
 | Feature | Permission to consider |
 | --- | --- |
-| Browse files, READMEs and releases | Contents, read |
+| Browse files, commits, READMEs and releases | Contents, read |
 | Commit a file or README | Contents, write |
 | Read or manage issues | Issues, read or write as needed |
 | Count and view pull requests | Pull requests, read |
@@ -32,6 +32,7 @@ Some notification, profile and contribution data can depend on the token type. G
 
 - Use **Ctrl + K** to filter repositories. In the **…** menu, pin frequently used projects. The bell on a card toggles alerts for that repository.
 - Open **Issues** in the summary to filter by repository. On a card, open the issue or pull request count to focus on that project.
+- Select **Commits** on a card or open a push in Activity. Expand a commit to inspect the author, message, SHA and changed files. Expand a file to read its patch when available. Use **View on GitHub** for the full page.
 - Open **Files** and select a branch before editing. Visual editing is for Markdown. Local preview runs in the app. GitHub preview sends text to the GitHub Markdown API. **Save to GitHub** creates a commit in the displayed branch.
 - **Settings → Take the ZYNGIT tour** replays the guide. Weather is enabled on first use. Auto follows calendar months, or you can select a season.
 
@@ -39,9 +40,9 @@ Some notification, profile and contribution data can depend on the token type. G
 
 Activity shows events for connected accounts. Scroll down to load older entries. Select an event to open its repository, issue or release. The app and the optional agent share a local SQLite database that stores event details, including repository names, actors, notification titles and timestamps. Entries have no automatic expiry or fixed count limit. Access to the Windows profile can expose this data.
 
-**Clear** asks for confirmation and removes saved activity for all currently connected accounts on this computer. It keeps the last polling position to prevent old events from reappearing. It leaves GitHub data, Telegram messages, sign-ins and notification settings unchanged. Disconnecting an account hides its history until you reconnect it. To remove that history, clear it while the account is connected.
+**Clear** hides the local history of all connected accounts after confirmation. It keeps the records on this PC, including any private titles. **Restore** shows all saved events again, including events from before previous clears, alongside new activity. Neither action changes GitHub, Telegram, sign-ins or notification settings. Activity deleted by older versions cannot be restored.
 
-On the first start after updating, ZYNGIT imports recent activity available through GitHub. Previous versions kept the feed in memory. Events no longer available through GitHub may be missing. Release downloads are counter changes and cannot be reconstructed individually.
+If you upgrade from a version before 0.5.1, ZYNGIT can import recent activity still available through GitHub. Version 0.5.1 and later store the feed on this PC. Events no longer available through GitHub may be missing. Release downloads are counter changes and cannot be reconstructed individually.
 
 ## Notifications and privacy
 

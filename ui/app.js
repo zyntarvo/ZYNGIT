@@ -380,7 +380,7 @@ function renderFeed() {
   const offset=anchor && anchor.getBoundingClientRect().top-top;
   let y = prior?.scrollTop || 0,
     ev = activeFeed();
-  el.innerHTML = `<div class="flex feedtitle"><h2>${T("Активность", "Activity")}</h2><span class="pill">${T("Все", "All")}</span><div class="grow"></div>${ev.length ? btn(T("Очистить","Clear"),clearHistory,"","clearFeed") : ""}${ib("SlidersHorizontal", T("Настройки", "Settings"), settings)}</div><div class="timeline" tabindex="0">${
+  el.innerHTML = `<div class="flex feedtitle"><h2>${T("Активность", "Activity")}</h2><span class="pill">${T("Все", "All")}</span><div class="grow"></div>${historyButtons(ev.length)}${ib("SlidersHorizontal", T("Настройки", "Settings"), settings)}</div><div class="timeline" tabindex="0">${
     ev
       .map((e) => {
         let [ic, color] = events[e.type],
@@ -396,12 +396,7 @@ function renderFeed() {
         return `<button class="event" data-entry="${esc(e.user+":"+e.id)}" ${act(() => openEvent(e))}><div class="tile" style="--c:var(--${color})">${I(ic, 17)}</div><div class="evbody"><div class="flex"><b>${eventTitle(e.type)}</b><time>${tm}</time></div><p title="${esc(e.body)}">${esc(e.body || e.repo)}</p><small>${esc("@" + e.user + " • " + (e.repo?.split("/").pop() || ""))}</small></div></button>`;
       })
       .join("") ||
-    '<p class="muted">' +
-      T(
-        "Здесь появятся события всех подключённых аккаунтов.",
-        "Activity from connected accounts will appear here.",
-      ) +
-      "</p>"
+    emptyActivity()
   }${nextHistorySession()?btn(T("Показать ещё","Load more"),fetchOlder,"","btn olderFeed"):""}</div>${btn(T("Проверить уведомление", "Test notification"), () => testPopup(), "BellRing")}`;
   const line=el.querySelector(".timeline");
   const same=anchor && [...line.querySelectorAll(".event")].find(b=>b.dataset.entry===anchor.dataset.entry);
@@ -418,6 +413,7 @@ function openEvent(e) {
   if (!r) return e.type === "follow" ? followers() : accounts();
   if (e.number && ["issue", "pr", "comment"].includes(e.type))
     return ticket(r, e.number);
+  if (e.type === "push") return records(r, "commits");
   if (e.type === "download" || e.type === "release")
     return records(r, "releases");
   detail(r);
@@ -485,7 +481,7 @@ function draw() {
  <div class="caption">${T("Рабочая область", "Workspace")}</div><button class="nav active" id="allNav" ${act(() => navChange("all"))}>${I("FolderGit2")}${T("Репозитории", "Repositories")} <span class="pill" id="total"></span></button>
  ${btn(T("Активность", "Activity"), toggleActivity, "Activity", "nav")}${btn(T("Релизы", "Releases"), () => navChange("releases"), "Tag", "nav releaseNav")}${btn(T("Уведомления", "Notifications"), settings, "Bell", "nav")}
  <div class="divider"></div><div class="caption">${T("Закреплено", "Pinned")}</div><div id="pins"></div><div class="space"></div>
- ${btn(T("Аккаунты", "Accounts"), accounts, "Users", "nav")}${btn(T("Настройки", "Settings"), settings, "Settings", "nav")}<div class="divider" style="margin:12px 8px"></div><button class="link" ${act(() => github("https://github.com/" + accname(s)))}><img src="gh.svg" style="width:17px;height:17px"><small>ZYNGIT · 0.5.1</small></button></aside>
+ ${btn(T("Аккаунты", "Accounts"), accounts, "Users", "nav")}${btn(T("Настройки", "Settings"), settings, "Settings", "nav")}<div class="divider" style="margin:12px 8px"></div><button class="link" ${act(() => github("https://github.com/" + accname(s)))}><img src="gh.svg" style="width:17px;height:17px"><small>ZYNGIT · 0.5.2</small></button></aside>
  <main><div class="heading flex"><h1 id="title"></h1><span id="count" class="tally"></span><div class="grow"></div>${btn(T("Открыть GitHub", "Open GitHub"), () => github("https://github.com/" + s.login + "?tab=repositories"), "ArrowUpRight")}</div>
  <div class="overview" id="overview"></div><div class="content" id="content" style="${feedOpen ? "" : "grid-template-columns:1fr"}"><section style="min-width:0"><div class="toolbar flex"><div class="tabs"><button id="allTab" ${act(() => navChange("all"))}>${T("Все", "All")} <span id="allcount"></span></button><button id="pinTab" ${act(() => navChange("pin"))}>${I("Pin", 15)}${T("Закреплённые", "Pinned")} <span id="pincount"></span></button></div><div class="grow"></div><div class="sort"><button id="sort" class="btn" ${act(
    (b) =>

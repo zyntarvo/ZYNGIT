@@ -78,12 +78,20 @@ pub fn save(
 }
 fn load(conn: &Connection, account: u64, before: Option<(i64, i64)>) -> rusqlite::Result<Value> {
     let first = before.is_none();
+    let (cutoff, raw) = state(conn, account)?;
+    let archived: bool = first
+        && cutoff > 0
+        && conn.query_row(
+            "SELECT EXISTS(SELECT 1 FROM entries WHERE account=?1 AND stamp<=?2)",
+            params![account, cutoff],
+            |r| r.get(0),
+        )?;
     let (stamp, seq) = before.unwrap_or((i64::MAX, i64::MAX));
     let mut q = conn.prepare(
-        "SELECT data,stamp,seq FROM entries WHERE account=?1 AND (stamp,seq)<(?2,?3)
+        "SELECT data,stamp,seq FROM entries WHERE account=?1 AND (stamp,seq)<(?2,?3) AND stamp>?4
         ORDER BY stamp DESC,seq DESC LIMIT 101",
     )?;
-    let mut rows = q.query(params![account, stamp, seq])?;
+    let mut rows = q.query(params![account, stamp, seq, cutoff])?;
     let mut page = vec![];
     let mut next = None;
     let mut last = (0i64, 0i64);
@@ -98,24 +106,30 @@ fn load(conn: &Connection, account: u64, before: Option<(i64, i64)>) -> rusqlite
             page.push(item)
         }
     }
-    let (cutoff, raw) = if first {
-        state(conn, account)?
-    } else {
-        (0, None)
-    };
-    let checkpoint = raw.and_then(|x| serde_json::from_str::<Checkpoint>(&x).ok());
-    Ok(json!({"rows":page,"next":next,"cutoff":cutoff,"checkpoint":checkpoint}))
+    let checkpoint = raw
+        .filter(|_| first)
+        .and_then(|x| serde_json::from_str::<Checkpoint>(&x).ok());
+    Ok(json!({"rows":page,"next":next,"archived":archived,"cutoff":cutoff,"checkpoint":checkpoint}))
 }
 fn clear(conn: &mut Connection, accounts: &[u64]) -> rusqlite::Result<Value> {
     let tx = conn.transaction()?;
     let cutoff = now();
     for account in accounts {
-        tx.execute("DELETE FROM entries WHERE account=?1", [account])?;
+        // Visibility boundary only. Keep rows and the polling cursor across repeated clears.
         tx.execute("INSERT INTO progress(account,cutoff) VALUES (?1,?2) ON CONFLICT(account) DO UPDATE SET cutoff=excluded.cutoff",params![account,cutoff])?;
     }
     tx.commit()?;
     Ok(json!(cutoff))
 }
+fn restore(conn: &mut Connection, accounts: &[u64]) -> rusqlite::Result<Value> {
+    let tx = conn.transaction()?;
+    for account in accounts {
+        tx.execute("UPDATE progress SET cutoff=0 WHERE account=?1", [account])?;
+    }
+    tx.commit()?;
+    Ok(json!(true))
+}
+
 #[derive(Deserialize)]
 pub struct Request {
     action: String,
@@ -133,6 +147,7 @@ pub fn handle(req: Request) -> R<Value> {
         "load" => load(&conn, account, req.before),
         "save" => save(&mut conn, account, &req.rows, req.checkpoint.as_ref()).map(|_| Value::Null),
         "clear" => clear(&mut conn, &req.accounts),
+        "restore" => restore(&mut conn, &req.accounts),
         _ => return Err("invalid".into()),
     }
     .map_err(|_| "history".into())
@@ -196,6 +211,35 @@ mod tests {
         );
         save(&mut conn, 1, &[make(321, cutoff + 1)], None).unwrap();
         assert_eq!(load(&conn, 1, None).unwrap()["rows"][0]["id"], "github-321");
+        assert_eq!(result["archived"], true);
+        std::thread::sleep(Duration::from_millis(4));
+        clear(&mut conn, &[1, 2]).unwrap();
+        drop(conn);
+        let mut conn = open(&store).unwrap();
+        restore(&mut conn, &[1]).unwrap();
+        let visible = load(&conn, 1, None).unwrap();
+        assert_eq!(visible["rows"][0]["id"], "github-321");
+        assert_eq!(visible["archived"], false);
+        assert!(visible["checkpoint"].is_object());
+        assert_eq!(load(&conn, 2, None).unwrap()["rows"], json!([]));
+        restore(&mut conn, &[1, 2]).unwrap();
+        let mut total = 0;
+        loop {
+            let page = load(&conn, 1, cursor).unwrap();
+            total += page["rows"].as_array().unwrap().len();
+            cursor = serde_json::from_value(page["next"].clone()).unwrap();
+            if cursor.is_none() {
+                break;
+            }
+        }
+        assert_eq!(total, 321);
+        assert_eq!(
+            load(&conn, 2, None).unwrap()["rows"]
+                .as_array()
+                .unwrap()
+                .len(),
+            100
+        );
         drop(conn);
         std::fs::remove_file(store.0.join("activity.sqlite3")).unwrap();
         std::fs::remove_dir(store.0).unwrap();

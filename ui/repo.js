@@ -305,16 +305,7 @@ function records(r, k) {
         d
           .map((x) =>
             k === "commits"
-              ? row(
-                  x.commit.message,
-                  x.sha.slice(0, 7) +
-                    " · " +
-                    x.commit.author.name +
-                    " · " +
-                    date(x.commit.author.date),
-                  () => urlFor(r, "/commit/" + x.sha),
-                  "GitCommitHorizontal",
-                )
+              ? commitRow(r,x)
               : row(
                   x.full_name || x.login,
                   date(x.updated_at),
@@ -611,4 +602,81 @@ async function fixExternalImages(host, r) {
         img.src = proxies.get(img.dataset.proxy);
       }
   } catch {}
+}
+
+function commitRow(r,x) {
+  const owner=current;
+  const author=x.commit.author || x.commit.committer || {};
+  const name=author.name || x.author?.login || "Git";
+  const title=x.commit.message.split("\n")[0];
+  const detailId="commit-"+x.sha;
+  return `<section class="commitCard">
+    <button type="button" class="row flex commitHead" aria-expanded="false" aria-controls="${esc(detailId)}" ${act(toggle)}>
+      ${I("GitCommitHorizontal",18)}
+      <div class="grow"><b>${esc(title)}</b><small>${esc(x.sha.slice(0,7)+" · "+name+" · "+date(author.date))}</small></div>
+      ${I("ChevronDown",15)}
+    </button>
+    <div id="${esc(detailId)}" class="commitBody" hidden></div>
+  </section>`;
+
+  function toggle(b) {
+    const el=b.nextElementSibling;
+    const open=el.hidden;
+    for(const other of b.closest("#panel").querySelectorAll('.commitHead[aria-expanded="true"]')) {
+      other.setAttribute("aria-expanded","false");
+      other.nextElementSibling.hidden=true;
+    }
+    if(!open) return;
+    b.setAttribute("aria-expanded","true");
+    el.hidden=false;
+    b.scrollIntoView({block:"nearest"});
+    if(el.childElementCount) return;
+    const stamp=author.date ? new Date(author.date).toLocaleString(lang(),{
+      dateStyle:"medium",timeStyle:"short",hour12:prefs.ampm
+    }) : "—";
+    el.innerHTML=`<div class="flex commitWho">
+      ${x.author?.login ? personAvatar(x.author) : I("GitCommitHorizontal",22)}
+      <div class="grow"><b>${esc(name)}</b><small>${esc((x.author?.login ? "@"+x.author.login+" · " : "")+stamp)}</small></div>
+      ${btn(T("Открыть на GitHub","View on GitHub"),()=>urlFor(r,"/commit/"+x.sha),"ExternalLink")}
+    </div>
+    <p class="commitMessage">${esc(x.commit.message)}</p>
+    <div class="commitSha">SHA <code>${esc(x.sha)}</code></div>
+    <div class="commitStats"></div><div class="commitFiles"></div><div class="commitMore" role="status"></div>`;
+    loadFiles(el,1);
+  }
+  async function loadFiles(el,page) {
+    const more=el.querySelector(".commitMore");
+    more.innerHTML=loadText();
+    try {
+      const result=await api("commit",{repo:r.full_name,sha:x.sha,page},owner);
+      if(!el.isConnected || owner!==current) return;
+      const {item}=result;
+      if(item.sha!==x.sha) throw "format";
+      if(page===1) {
+        el.querySelector(".commitStats").innerHTML=`<b>${T("Изменения","Changes")}</b>
+          ${item.stats ? diffCounts(item.stats) : ""}
+          ${item.commit?.verification?.verified ? '<span class="verified">'+I("Check",14)+T("Подпись проверена","Verified")+'</span>' : ""}`;
+      }
+      const files=el.querySelector(".commitFiles");
+      for(const f of item.files || []) files.insertAdjacentHTML("beforeend",commitFile(f));
+      if(!files.childElementCount) files.innerHTML=empty(T("Нет изменённых файлов","No changed files"));
+      more.innerHTML=result.more ? btn(T("Ещё файлы","More files"),()=>loadFiles(el,page+1)) : "";
+    } catch(e) {
+      if(el.isConnected) more.innerHTML=box(errorText(e))+btn(T("Повторить","Retry"),()=>loadFiles(el,page),"RefreshCw");
+    }
+  }
+}
+function diffCounts(data) {
+  return `<span class="plusCount">+${int(data.additions)}</span><span class="minusCount">−${int(data.deletions)}</span>`;
+}
+function commitFile(f) {
+  const label={
+    added:T("Добавлен","Added"),removed:T("Удалён","Deleted"),
+    renamed:T("Переименован","Renamed"),modified:T("Изменён","Modified"),
+    copied:T("Скопирован","Copied")
+  }[f.status] || f.status;
+  const path=(f.previous_filename ? f.previous_filename+" → " : "")+f.filename;
+  const head=`<small>${esc(label)}</small><code class="grow">${esc(path)}</code>${diffCounts(f)}`;
+  if(!f.patch) return `<div class="fileLine">${head}</div>`;
+  return `<details class="patchFile"><summary>${head}</summary><pre>${esc(f.patch)}</pre></details>`;
 }

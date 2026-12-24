@@ -57,8 +57,8 @@ function tourPlan() {
     "#feed",
     "Лента активности",
     "Activity feed",
-    "Прокручивайте ленту, чтобы увидеть старые события. История хранится на этом компьютере. «Очистить» удалит её для всех подключённых аккаунтов. Новые события продолжат поступать.",
-    "Scroll back through events saved on this PC. Select an event to open it. Clear removes local history for all connected accounts after confirmation. New events will still appear.",
+    "Прокручивайте ленту, чтобы увидеть старые события. История хранится на этом компьютере. «Очистить» скроет историю всех подключённых аккаунтов. «Вернуть» покажет её вместе с новыми событиями.",
+    "Scroll back through events saved on this PC. Select an event to open it. Clear hides past events for all connected accounts. Restore brings them back alongside new activity.",
   );
   step(
     1,

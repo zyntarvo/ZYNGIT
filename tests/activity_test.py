@@ -26,22 +26,31 @@ with sync_playwright() as driver:
           const {action,rows,before,checkpoint}=a.request;
           if(action==='load'){
             const start=before?.[1]||0;
-            return {...state,rows:state.rows.slice(start,start+100),next:state.rows.length>start+100?[state.rows[start+99].time,start+100]:null};
+            const visible=state.rows.filter(row=>row.time>state.cutoff);
+            return {...state,archived:visible.length<state.rows.length,rows:visible.slice(start,start+100),next:visible.length>start+100?[visible[start+99].time,start+100]:null};
           }
           if(action==='save'){
             for(const row of rows)if(!state.rows.some(r=>r.id===row.id)&&row.time>state.cutoff)state.rows.push(row);
             state.rows.sort((a,b)=>b.time-a.time);
             if(checkpoint)state.checkpoint=checkpoint;
           }
-          if(action==='clear'){state.rows=[];state.cutoff=Date.now()}
+          if(action==='clear')state.cutoff=Date.now();
+          if(action==='restore')state.cutoff=0;
           sessionStorage.historyFixture=JSON.stringify(state);
-          return state.cutoff;
+          return action==='restore'?true:state.cutoff;
         }
         if(cmd==='api'&&['received','events'].includes(a.op)){
           const list=old.map((id,i)=>({id,repo:{name:'sam/Example'},actor:{login:'guest'},type:'IssuesEvent',payload:{issue:{number:300-i}},created_at:new Date(time-i*1000).toISOString()}));
           if(window.nextEvent)list.unshift({...list[0],id:'301',created_at:new Date().toISOString(),payload:{issue:{number:301}}});
           return list;
         }
+        if(cmd==='api' && a.op==='commits')return [1,2].map(i=>({sha:String(i).repeat(40),author:{id:4,login:"alex"},commit:{message:"Refine search "+i+"\\n\\nKeep the search box focused.",author:{name:"Alex",date:"2026-10-01T12:00:00Z"}}}));
+        if(cmd==='api' && a.op==='commit'){
+          window.commitCalls=(window.commitCalls||0)+1;
+          const files=[{filename:"ui/"+a.p.page+".js",status:"modified",additions:3,deletions:1,patch:"-old\\n+<script>alert(1)</script>"}];
+          return {item:{sha:a.p.sha,files,stats:{additions:6,deletions:2},commit:{verification:{verified:true}}},more:a.p.page===1};
+        }
+        if(cmd==='external'){window.webOpened=true;return}
         return base(cmd,a);
       };
     })()""")
@@ -69,11 +78,49 @@ with sync_playwright() as driver:
     page.reload()
     ready()
     assert rows.count()==0
+    assert page.locator(".quietGraph").is_visible() and page.locator(".restoreFeed").is_enabled()
+    assert page.locator(".qPulse").first.evaluate("el=>el.getAnimations().some(a=>a.playState==='running')")
+    page.locator("#feed").screenshot(path="../quiet052.png")
+    page.locator(".restoreFeed").click()
+    page.wait_for_function("activeFeed().length===100")
+    assert not page.locator(".quietGraph").count()
+    page.once('dialog',lambda d:d.accept())
+    page.locator('.clearFeed').click()
+    page.wait_for_function("activeFeed().length===0")
     page.evaluate("window.nextEvent=true;refresh(tokenUser(),true)")
     assert rows.count()==1 and '#301' in rows.first.inner_text()
     page.reload()
     ready()
     assert rows.count()==1 and not page.evaluate('showing')
+    page.locator(".restoreFeed").click()
+    page.wait_for_function("activeFeed().length===100")
+    for target in (200,267):
+        page.locator("#feed .timeline").evaluate("el=>el.scrollTop=el.scrollHeight")
+        page.wait_for_function("(n)=>activeFeed().length===n",arg=target)
+    assert '#301' in rows.first.inner_text() and '#35' in rows.last.inner_text()
+    assert page.locator(".restoreFeed").is_disabled()
+    page.reload()
+    ready()
+    assert rows.count()==100 and page.locator(".restoreFeed").is_disabled()
+    page.evaluate('records(tokenUser().rows[0],"commits")')
+    heads=page.locator(".commitHead")
+    heads.first.click()
+    page.wait_for_selector(".commitStats .plusCount")
+    page.locator(".commitMore button").click()
+    page.wait_for_selector(".patchFile:nth-child(2)")
+    page.locator(".patchFile summary").first.click()
+    assert "<script>" in page.locator(".patchFile pre").first.inner_text()
+    assert not page.locator(".patchFile script").count()
+    page.locator("#modal").screenshot(path="../commits052.png")
+    heads.last.click()
+    assert page.locator(".commitBody").first.is_hidden()
+    heads.first.click()
+    assert page.evaluate("window.commitCalls===3&&!window.webOpened")
+    page.locator(".commitWho button").first.click()
+    assert page.evaluate("window.webOpened")
+    page.evaluate("closeDlg();prefs.en=false;renderFeed()")
+    page.locator(".feedtitle").screenshot(path="../title052.png")
+    assert page.locator(".feedtitle").evaluate("el=>el.scrollWidth<=el.clientWidth+8")
     assert not errors,errors
     browser.close()
-    print("Activity OK: cursor recovery, 266 rows, scroll, cancel, clear, reload, one fresh event")
+    print("Activity OK: cursor recovery, 266 rows, scroll, cancel, clear, animated empty state, merge with new activity, restore, expandable commits")

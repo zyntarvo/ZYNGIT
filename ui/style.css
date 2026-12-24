@@ -1427,3 +1427,54 @@ dialog:not(.wide) {
 .feedtitle {gap:6px}
 .feedtitle .pill {flex-shrink:0}
 .olderFeed {flex:none;margin:8px auto}
+
+/* Activity controls and the idle commit graph */
+.feed {container-type:inline-size}
+.feedtitle {gap:4px; flex:none}
+.feedtitle h2 {margin-right:3px}
+.feedtitle .clearFeed,.restoreFeed {padding:6px 5px;border-radius:7px;font-size:12px;font-weight:600;white-space:nowrap}
+.restoreFeed {color:#aabaff}
+.restoreFeed:enabled:is(:hover,:focus-visible) {color:#edf2ff;background:#263354}
+.feedtitle button:disabled {color:#778199;opacity:.78;background:none;cursor:default}
+@container (max-width:275px) { .feedtitle .pill {display:none} }
+@container (max-width:243px) {
+  .feedtitle {gap:1px}
+  .feedtitle h2 {font-size:15px}
+  .feedtitle .clearFeed,.restoreFeed {padding-inline:3px}
+}
+.quietFeed {display:flex;flex:1;min-height:180px;flex-direction:column;align-items:center;justify-content:center;text-align:center;isolation:isolate;padding:0 6px 14px 0}
+.quietGraph {flex:0 1 330px;min-height:115px;width:min(100%,200px);margin-bottom:13px}
+.quietFeed strong {font-size:16px;letter-spacing:-.35px;color:#e3eaff}
+.quietFeed span {font-size:12px;line-height:1.55;margin-top:6px;color:#9ca9c4}
+.qPulse {stroke-dasharray:6 105;animation:quietFlow 4.8s linear infinite;filter:drop-shadow(0 0 4px #86c7ff)}
+.qPoint {animation:quietBlink 3.6s ease-in-out infinite}
+.qEcho {opacity:0;animation:quietWave 4s ease-out infinite}
+@keyframes quietFlow {0%{stroke-dashoffset:7;opacity:0}20%,75%{opacity:1}100%{stroke-dashoffset:-101;opacity:0}}
+@keyframes quietBlink {0%,100%{opacity:.22}50%{opacity:1}}
+@keyframes quietWave {0%{transform:scale(.95);opacity:0}15%{opacity:.48}100%{transform:scale(1.95);opacity:0}}
+@media(prefers-reduced-motion:reduce){.qEcho,.qPulse,.qPoint{animation:none}.qPulse{display:none}}
+
+.commitCard {background:#11151f;border:1px solid #292f40;overflow:hidden;border-radius:12px;margin-bottom:8px}
+.commitHead {width:100%;border:0;gap:13px}
+.commitHead[aria-expanded=true],.commitHead:hover {background:#20283c}
+.commitHead>svg:last-child {transition:transform .18s}
+.commitHead[aria-expanded=true]>svg:last-child {transform:rotate(180deg)}
+.commitBody {padding:18px 20px 20px;overflow-wrap:anywhere}
+.commitWho {flex-wrap:wrap}
+.commitWho small {display:block;margin-top:3px}
+.commitMessage {white-space:pre-wrap;color:#e4eaf8;line-height:1.6;margin:16px 0 10px}
+.commitSha {color:#9caac6;font-size:12px;user-select:text}
+.commitSha code {margin-left:6px;color:#bbcaff}
+.commitStats,.fileLine,.patchFile summary {display:flex;gap:10px;align-items:baseline}
+.commitStats {margin:20px 0 8px;align-items:center}
+.verified,.plusCount {color:#5be0b0}
+.verified {font-size:12px;margin-left:auto;display:flex;gap:5px;align-items:center}
+.minusCount {color:#ff899a}
+.commitFiles {max-height:45vh;overflow:auto}
+.fileLine,.patchFile summary {font-size:12px;padding:11px;background:#171d2a;border-bottom:1px solid #272f42}
+.patchFile summary {cursor:pointer}
+.patchFile summary:hover {background:#222c42}
+.patchFile summary::before {content:"›";font-size:16px;color:#97b4ff}
+.patchFile[open] summary::before {transform:rotate(90deg)}
+.patchFile pre {color:#c2cee6;background:#0c1019;overflow:auto;line-height:1.6;margin:0;padding:12px;font-size:12px;user-select:text}
+.commitMore:not(:empty){margin-top:12px}

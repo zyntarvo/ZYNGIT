@@ -6,27 +6,42 @@
 <p align="center">Track every repository, answer issues and get alerts on Windows and Telegram.</p>
 
 <p align="center">
-  <a href="https://github.com/zyntarvo/ZYNGIT/releases/download/v0.5.1/ZYNGIT-0.5.1-Windows-x64.zip"><img src="docs/design/download.png" width="310" alt="Download ZYNGIT for Windows x64"></a>
+  <a href="https://github.com/zyntarvo/ZYNGIT/releases/download/v0.5.2/ZYNGIT-0.5.2-Windows-x64.zip"><img src="docs/design/download.png" width="310" alt="Download ZYNGIT for Windows x64"></a>
 </p>
 
-<p align="center"><strong>v0.5.1</strong> &nbsp; · &nbsp; Portable ZIP &nbsp; · &nbsp; English by default &nbsp; · &nbsp; <a href="LICENSE">MIT</a></p>
-<p align="center"><a href="#quick-start">Quick start</a> &nbsp; · &nbsp; <a href="#inside-zyngit">Screenshots</a> &nbsp; · &nbsp; <a href="docs/guide.md">Guide &amp; privacy</a> &nbsp; · &nbsp; <a href="https://github.com/zyntarvo/ZYNGIT/releases/tag/v0.5.1">Release notes</a></p>
+<p align="center"><strong>v0.5.2</strong> &nbsp; · &nbsp; Portable ZIP &nbsp; · &nbsp; English by default &nbsp; · &nbsp; <a href="LICENSE">MIT</a></p>
+<p align="center"><a href="#quick-start">Quick start</a> &nbsp; · &nbsp; <a href="#inside-zyngit">Screenshots</a> &nbsp; · &nbsp; <a href="docs/guide.md">Guide &amp; privacy</a> &nbsp; · &nbsp; <a href="https://github.com/zyntarvo/ZYNGIT/releases/tag/v0.5.2">Release notes</a></p>
 
 [![ZYNGIT dashboard with repository cards, download totals and an activity feed](docs/design/hero.png)](#inside-zyngit)
 
 ## Quick start
 
-1. [Download the Windows x64 ZIP](https://github.com/zyntarvo/ZYNGIT/releases/download/v0.5.1/ZYNGIT-0.5.1-Windows-x64.zip). [Verify the checksum](docs/guide.md#verify-the-download), extract the whole folder and run **ZYNGIT.exe**. Keep **ZYNGIT-Monitor.exe** and **WebView2Loader.dll** beside it. The build is unsigned and uses Microsoft Edge WebView2.
+1. [Download the Windows x64 ZIP](https://github.com/zyntarvo/ZYNGIT/releases/download/v0.5.2/ZYNGIT-0.5.2-Windows-x64.zip). [Verify the checksum](docs/guide.md#verify-the-download), extract the whole folder and run **ZYNGIT.exe**. Keep **ZYNGIT-Monitor.exe** and **WebView2Loader.dll** beside it. The build is unsigned and uses Microsoft Edge WebView2.
 2. Create a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) for the repositories you want to manage. Start with read access. [Check permissions](docs/guide.md#github-access) before enabling writes.
 3. Connect your account and take the guided tour. Try the practice README, switch between visual editing and Markdown, then check your preview. The practice file stays out of your repositories.
 
 ## Inside ZYNGIT
 
-### Activity that stays on your PC
+### Review commits and revisit activity
 
-Scroll the Activity panel to revisit earlier events across connected accounts. ZYNGIT saves the feed locally across restarts, including changes the optional agent detects while the dashboard is closed. Muting a repository silences its alerts without hiding its activity.
+<table>
+<tr>
+<td width="34%" align="center">
+<img src="docs/motion/activity.gif" width="246" alt="Clear hides the Activity feed, an animated Git branch appears, and Restore brings the feed back">
+</td>
+<td valign="middle">
 
-**Clear** asks for confirmation before removing the local feed for all connected accounts. Future events still appear. [History and privacy](docs/guide.md#activity-history)
+**Inspect a commit.** Select **Commits** on a repository card or open a push in Activity. Expand a commit to see its author, message, SHA and file changes. Select a file to read the patch when GitHub provides one.
+
+**Focus on new events.** Select **Clear** and confirm to hide past activity for all connected accounts on this PC. A glowing branch appears while the feed waits for the next event.
+
+**Bring back the full timeline.** Select **Restore** to see saved events alongside new ones, even after several clears or a restart. Scroll down to load earlier entries.
+
+ZYNGIT stores history locally. The optional agent keeps collecting activity after you quit. [History and privacy](docs/guide.md#activity-history)
+
+</td>
+</tr>
+</table>
 
 ### Notifications that follow you
 
@@ -95,7 +110,7 @@ Select a chapter, then open any screenshot at full size. The recordings and scre
 </td>
 <td width="50%" valign="top">
 <strong>04 &nbsp; Follow activity</strong><br>
-<sub>Scroll back through saved events or clear local history.</sub><br><br>
+<sub>Scroll back through saved events or hide and restore local history.</sub><br><br>
 <a href="docs/images/04-activity.png"><img src="docs/images/04-activity.png" alt="Follow activity in the ZYNGIT tour" width="430"></a>
 </td>
 </tr>

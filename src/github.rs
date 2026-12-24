@@ -287,6 +287,16 @@ fn route(op: &str, p: &V, user: &str) -> R<(&'static str, String, V)> {
     let rf = || enc(p["branch"].as_str().unwrap_or("HEAD"));
     match op {
         "repo" => get(base),
+        "commit" => {
+            let sha = txt(p, "sha")?;
+            if sha.len() != 40 || !sha.bytes().all(|b| b.is_ascii_hexdigit()) {
+                return Err("invalid".into());
+            }
+            get(format!(
+                "{base}/commits/{sha}?per_page=100&page={}",
+                num(p, "page")?
+            ))
+        }
         "issuePage" => get(format!(
             "{base}/issues?state=open&per_page=100&page={}",
             num(p, "page")?
@@ -383,6 +393,9 @@ pub fn call(user: String, op: String, p: V) -> R<V> {
         return send_with(&token, method, &s, &data, accept).map(|x| x.0);
     }
     let (mut value, mut more) = send(&token, method, &s, &data)?;
+    if op == "commit" {
+        return Ok(json!({"item":value,"more":more}));
+    }
     if op == "issuePage" {
         return Ok(json!({"items":value,"more":more}));
     }
@@ -432,6 +445,20 @@ mod tests {
         assert!(path("../X").is_err());
         assert!(repo("https://bad").is_err());
         assert_eq!(path("folder/A #.md").unwrap(), "folder/A%20%23.md");
+    }
+    #[test]
+    fn commit_details() {
+        let sha = "a1".repeat(20);
+        let mut request = json!({"repo":"me/demo","sha":sha,"page":2});
+        let (method, path, _) = route("commit", &request, "me").unwrap();
+        assert_eq!(method, "GET");
+        assert_eq!(
+            path,
+            format!("/repos/me/demo/commits/{sha}?per_page=100&page=2")
+        );
+        assert!(route("commit", &request, "other").is_err());
+        request["sha"] = json!("../bad");
+        assert!(route("commit", &request, "me").is_err());
     }
     #[test]
     fn pagination() {
