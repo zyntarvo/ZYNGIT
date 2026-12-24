@@ -133,9 +133,19 @@ function tourPlan() {
     "alerts",
     "Уведомления и звук",
     "Alerts and sound",
-    "Настройте всплывающие уведомления и звук. Кнопка проверки покажет пример и отправит его в Telegram, если пересылка включена.",
-    "Choose whether to show popups and play a sound. Test notification shows an example and also sends it to Telegram if forwarding is enabled.",
+    "Пока ZYNGIT открыт или свёрнут в трей, уведомления работают без агента. Здесь можно включить всплывающие окна и звук. При активной пересылке копии приходят в Telegram.",
+    "No agent is needed while ZYNGIT is open or in the tray. Turn on notifications here and choose whether to play a sound. Linked Telegram chats receive a copy when forwarding is on.",
     "options",
+  );
+  step(
+    3,
+    "BellRing",
+    "sample",
+    "Одно событие на двух устройствах",
+    "One event, two alerts",
+    "Попробуйте другой пример. В туре ничего не отправляется. Кнопка «Проверить уведомление» в настройках покажет настоящее уведомление и отправит его в Telegram, если включена пересылка.",
+    "Try another sample. This preview stays on your PC. Use Test notification in Settings for a real popup and a Telegram message if forwarding is on.",
+    "sample",
   );
   step(
     3,
@@ -153,9 +163,19 @@ function tourPlan() {
     "desktop",
     "Фоновая работа",
     "Running in the background",
-    "Оставьте ZYNGIT в трее и включите запуск с Windows, чтобы не пропускать события. Здесь же можно сменить язык, формат времени и отключить анимацию волн.",
-    "Keep ZYNGIT in the tray and enable Windows startup to keep checking for activity. You can also change language, time format and animated waves here.",
+    "Установите сервис, чтобы получать уведомления после выхода из ZYNGIT. Агент запускается при входе в Windows. Трей и автозапуск основного окна настраиваются отдельно.",
+    "Choose Install as service to keep receiving notifications after you quit ZYNGIT. The agent starts when you sign in to Windows. The tray and dashboard startup are separate options.",
     "options",
+  );
+  step(
+    3,
+    "Zap",
+    "agent",
+    "Проверьте после выхода",
+    "Test after quitting",
+    "После установки выберите «Выйти и проверить через 5 секунд». Агент покажет уведомление и отправит копию в подключённый Telegram при активной пересылке. Оставайтесь в Windows. Это только пример.",
+    "After installation, choose Quit and test after 5 seconds. Stay signed in to Windows. The agent shows a popup and also sends a copy if Telegram forwarding is on. This screen is a preview.",
+    "agent",
   );
   step(
     4,
@@ -394,6 +414,17 @@ function startTour(replay = false) {
     } else if (scene === "editor")
       dispose = practiceEditor(example, model, focus);
     else if (scene === "weather") dispose = practiceWeather(example, focus);
+    else if (scene === "sample") practiceAlerts(example);
+    else if (scene === "agent") {
+      example.inert = true;
+      example.classList.add("options");
+      example.innerHTML = `<div class="lessonHead flex">${I("Activity",18)}${T("Сервис уведомлений","Notification service")}<span class="grow"></span><small>${T("Пример","Preview")}</small></div><div class="guideSettings">${serviceBody(true)}</div>`;
+      const test = example.querySelector(".primary");
+      if (test) {
+        test.classList.add("marked");
+        test.scrollIntoView({block:"center",behavior:"instant"});
+      }
+    }
     else if (scene === "options") {
       example.inert = true;
       example.innerHTML = `<div class="lessonHead flex">${I("Settings", 18)}${T("Настройки", "Settings")}</div><div class="guideSettings">${settingsBody()}</div>`;
@@ -401,7 +432,7 @@ function startTour(replay = false) {
         alerts: "[data-pref=notices],[data-pref=sound]",
         telegram: ".tgLabel",
         desktop:
-          "[data-pref=auto],[data-pref=keep],[data-pref=motion],.optionsLine",
+          "[data-service],[data-pref=auto],[data-pref=keep]",
       }[focus];
       const marks = example.querySelectorAll(selector);
       for (const mark of marks)
@@ -480,4 +511,34 @@ function startTour(replay = false) {
   });
   show(0);
   watch();
+}
+
+// The only input is a built-in fixture. Never call popup, bridge, or the agent from a lesson.
+function practiceAlerts(host) {
+  const examples = [
+    ["star", "@luna · lumen"],
+    ["download", "+12 · harbor-cli"],
+    ["comment", "@mia · #42 · atlas-ui"],
+    ["fork", "@riley · quartz"],
+  ];
+  let index = 0;
+  host.innerHTML = `<div class="lessonHead flex">${I("BellRing",18)}${T("Уведомления","Notifications")}<span class="grow"></span><small>${T("Пример","Preview")}</small></div>
+    <div class="noticeStage" aria-live="polite"></div>
+    <button class="btn full" data-next-sample>${I("RefreshCw",16)}${T("Другой пример","Try another sample")}</button>`;
+  const stage = host.querySelector(".noticeStage");
+  const advance = () => {
+    const [type,text] = examples[index++ % examples.length];
+    const [icon,color] = events[type];
+    const title = eventTitle(type);
+    stage.innerHTML = `<div class="toast"></div>
+      <div class="sampleFlow"></div>
+      <div class="chatSample">
+        <div class="flex"><span class="sampleSend">${I("Send",18)}</span><b>Telegram</b>
+        <span class="grow"></span><small>@zyngit_agent</small></div>
+        <div class="sampleMsg"><b>${title}</b><p>${text}</p><small>@orbit-lab</small></div>
+      </div>`;
+    renderNotice(stage.querySelector(".toast"), {icon,color,who:"@orbit-lab",title,text,en:prefs.en}, advance);
+  };
+  host.querySelector("[data-next-sample]").onclick = advance;
+  advance();
 }

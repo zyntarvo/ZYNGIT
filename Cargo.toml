@@ -1,11 +1,15 @@
 [package]
 name="zyngit"
-version="0.4.3"
+version="0.5.0"
 edition="2021"
 build="build.rs"
 [[bin]]
 name="ZYNGIT"
 path="src/main.rs"
+[[bin]]
+name="ZYNGIT-Monitor"
+path="src/agent.rs"
+test=false
 [build-dependencies]
 tauri-build="2"
 [dependencies]

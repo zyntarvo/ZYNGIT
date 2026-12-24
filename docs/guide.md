@@ -1,16 +1,16 @@
 # ZYNGIT for Windows
 
-[Download v0.4.3](https://github.com/zyntarvo/ZYNGIT/releases/tag/v0.4.3) · [Screenshots](../README.md#inside-zyngit)
+[Download v0.5.0](https://github.com/zyntarvo/ZYNGIT/releases/tag/v0.5.0) · [Screenshots](../README.md#inside-zyngit)
 
 ## Verify the download
 
 Download the Windows ZIP and `SHA256SUMS.txt` from the same release. Check the archive before extracting it.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\ZYNGIT-0.4.3-Windows-x64.zip
+Get-FileHash -Algorithm SHA256 .\ZYNGIT-0.5.0-Windows-x64.zip
 ```
 
-Compare the result with the line for the ZIP. The Windows build is unsigned. Extract the entire archive and keep the loader DLL next to ZYNGIT.exe. If the app does not start, check that the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) is installed. To update, quit the app from the tray before replacing the folder. If you move it, toggle Windows startup off and back on to update the path.
+Compare the result with the line for the ZIP. The Windows build is unsigned. Extract the entire archive and keep both EXE files and the loader DLL together. If the app does not start, check that the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) is installed. To update, quit the app from the tray before replacing the folder. If you move it, toggle Windows startup off and back on to update the path.
 
 ## GitHub access
 
@@ -37,10 +37,34 @@ Some notification, profile and contribution data can depend on the token type. G
 
 ## Notifications and privacy
 
-The app needs to be running for checks and forwarding. It compares in-memory snapshots. Counts can increase by more than one between checks. Downloads are aggregate release asset counts and do not identify individual people. If GitHub denies a request, check your token and rate limit before relying on the totals.
+**No agent is required when ZYNGIT is open or in the system tray.** Turn on ZYNGIT notifications in Settings. Use the bell on a repository to mute it. The optional [notification agent](#notification-service-for-windows) takes over only after you fully exit the desktop client.
+
+| Windows session | Desktop popups | Telegram with forwarding enabled |
+| --- | --- | --- |
+| Dashboard open or in the tray | Yes | Yes |
+| App closed, agent installed and running | Yes | Yes |
+| App closed, agent off | No | No |
+| PC asleep, off or signed out | No | No |
+
+These modes assume notifications are enabled, the repository is unmuted and the PC is online. GitHub permissions, rate limits and event delays affect what you receive. Checks normally run every 75 seconds.
+
+**Preview safely.** Step 13 of the tour uses sample events and never sends anything. **Test notification** in Settings displays a real popup and forwards it if Telegram is active.
+
+ZYNGIT compares snapshots. Counts can increase by more than one between checks. Downloads are aggregate release asset counts and do not identify individual people. If GitHub denies a request, check your token and rate limit before relying on the totals.
 
 Account identifiers, preferences, pins and muted repositories are kept in the local app profile. The Windows credential store holds access tokens and the optional Telegram device credential. GitHub content can contain external images. Rendering these may contact supported image hosts.
 
 **Telegram is opt-in.** In Settings, choose Telegram → Open Telegram, then press Start in the private bot chat. This confirms the device and enables forwarding. Keep the link private. Alternatively, send `/connect` to the bot and paste the five-minute code in **Enter code manually**. Confirm the recipient before enabling.
 
 The relay receives popup titles, account names and message text, which may include private repository and issue names. It does not receive your GitHub token. The test notification is forwarded when linked. Pause forwarding or disconnect this PC from Settings. Sending `/stop` to the bot disconnects all devices for that chat.
+
+
+## Notification service for Windows
+
+1. Keep **ZYNGIT.exe**, **ZYNGIT-Monitor.exe** and **WebView2Loader.dll** in the same folder. Sign in to GitHub, enable notifications and connect Telegram if you want messages there as well.
+2. Open **Settings → Install as service**. Review the delivery settings and select **Install as service**. This registers a background agent for your Windows user. No administrator privileges are needed.
+3. Select **Quit and test after 5 seconds**. ZYNGIT exits, including its tray icon. The agent shows a sample popup and sends a copy to Telegram if forwarding is active.
+
+The agent starts at Windows sign-in. Keep the PC awake, signed in and online. The agent does not run while you are signed out. The desktop app handles events while it is open. After exit, the agent takes over without a dashboard or tray icon. To keep the dashboard from starting in the tray at login, turn off **Run at Windows startup** separately.
+
+The desktop and agent share local settings, account and repository names, muted repositories, event identifiers and counters to recognize new changes. Credentials stay in Windows Credential Manager. Closing ZYNGIT leaves the agent running until you choose **Settings → Notification service → Stop and uninstall service**. Do this before moving or replacing the files. Disconnecting an account removes it from monitoring.

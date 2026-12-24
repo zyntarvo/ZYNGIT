@@ -202,6 +202,7 @@ function mute(r) {
   if (n >= 0) arr.splice(n, 1);
   else arr.push(r.full_name);
   save(current + ".muted", arr);
+  syncMonitor();
   renderCards();
 }
 function switchUser(u) {
@@ -238,6 +239,7 @@ function accounts() {
               sessions.delete(s.login);
               users.splice(users.indexOf(s), 1);
               save("users", users);
+              await syncMonitor();
               queue = queue.filter((x) => x.user !== s.login);
               if (!users.length) {
                 if (tgDevice?.active) {
@@ -275,6 +277,7 @@ function login() {
      else users[i] = u;
      save("users", users);
      session(u);
+     await syncMonitor();
      if (dialogSeq === id) switchUser(u.login);
      else refresh(sessions.get(u.login));
    },
@@ -318,7 +321,14 @@ function changeLang() {
   draw();
 }
 function settings() {
-  dlg(T("Настройки", "Settings"), settingsBody());
+  const id=dlg(T("Настройки", "Settings"), settingsBody());
+  if (id>=0 && serviceState.enabled) {
+    const previous=serviceState.running;
+    monitorCommand("status").then(()=>{
+      if(dialogSeq===id && previous!==serviceState.running && $("panel")?.querySelector("[data-service]"))
+        $("panel").querySelector("[data-service]").outerHTML=serviceLine();
+    }).catch(error)
+  }
 }
 function settingsBody() {
   return `<div class="stack"><div class="flex"><b class="grow">${T("Язык", "Language")}</b>${btn(
@@ -331,6 +341,7 @@ function settingsBody() {
   )}</div><div>
  ${setting("notices", T("Уведомления ZYNGIT", "ZYNGIT notifications"), "Bell")}
  ${telegramLine()}
+ ${serviceLine()}
  ${setting("sound", T("Звук уведомлений", "Notification sound"), "AudioLines")}
  ${setting("keep", T("При закрытии оставлять в трее", "Close to system tray"), "MonitorDown")}
  ${setting("auto", T("Запускать с Windows", "Run at Windows startup"), "Zap")}
@@ -464,7 +475,7 @@ function draw() {
  <div class="caption">${T("Рабочая область", "Workspace")}</div><button class="nav active" id="allNav" ${act(() => navChange("all"))}>${I("FolderGit2")}${T("Репозитории", "Repositories")} <span class="pill" id="total"></span></button>
  ${btn(T("Активность", "Activity"), toggleActivity, "Activity", "nav")}${btn(T("Релизы", "Releases"), () => navChange("releases"), "Tag", "nav releaseNav")}${btn(T("Уведомления", "Notifications"), settings, "Bell", "nav")}
  <div class="divider"></div><div class="caption">${T("Закреплено", "Pinned")}</div><div id="pins"></div><div class="space"></div>
- ${btn(T("Аккаунты", "Accounts"), accounts, "Users", "nav")}${btn(T("Настройки", "Settings"), settings, "Settings", "nav")}<div class="divider" style="margin:12px 8px"></div><button class="link" ${act(() => github("https://github.com/" + accname(s)))}><img src="gh.svg" style="width:17px;height:17px"><small>ZYNGIT · 0.4.3</small></button></aside>
+ ${btn(T("Аккаунты", "Accounts"), accounts, "Users", "nav")}${btn(T("Настройки", "Settings"), settings, "Settings", "nav")}<div class="divider" style="margin:12px 8px"></div><button class="link" ${act(() => github("https://github.com/" + accname(s)))}><img src="gh.svg" style="width:17px;height:17px"><small>ZYNGIT · 0.5.0</small></button></aside>
  <main><div class="heading flex"><h1 id="title"></h1><span id="count" class="tally"></span><div class="grow"></div>${btn(T("Открыть GitHub", "Open GitHub"), () => github("https://github.com/" + s.login + "?tab=repositories"), "ArrowUpRight")}</div>
  <div class="overview" id="overview"></div><div class="content" id="content" style="${feedOpen ? "" : "grid-template-columns:1fr"}"><section style="min-width:0"><div class="toolbar flex"><div class="tabs"><button id="allTab" ${act(() => navChange("all"))}>${T("Все", "All")} <span id="allcount"></span></button><button id="pinTab" ${act(() => navChange("pin"))}>${I("Pin", 15)}${T("Закреплённые", "Pinned")} <span id="pincount"></span></button></div><div class="grow"></div><div class="sort"><button id="sort" class="btn" ${act(
    (b) =>

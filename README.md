@@ -3,24 +3,53 @@
 <h1 align="center">ZYNGIT</h1>
 
 <p align="center"><strong>Manage GitHub without the tab overload.</strong></p>
-<p align="center">See what changed, answer issues and ship README updates from one Windows app.</p>
+<p align="center">Track every repository, answer issues and get alerts on Windows and Telegram.</p>
 
 <p align="center">
-  <a href="https://github.com/zyntarvo/ZYNGIT/releases/download/v0.4.3/ZYNGIT-0.4.3-Windows-x64.zip"><img src="docs/design/download.png" width="310" alt="Download ZYNGIT for Windows x64"></a>
+  <a href="https://github.com/zyntarvo/ZYNGIT/releases/download/v0.5.0/ZYNGIT-0.5.0-Windows-x64.zip"><img src="docs/design/download.png" width="310" alt="Download ZYNGIT for Windows x64"></a>
 </p>
 
-<p align="center"><strong>v0.4.3</strong> &nbsp; · &nbsp; Portable ZIP &nbsp; · &nbsp; English by default &nbsp; · &nbsp; <a href="LICENSE">MIT</a></p>
-<p align="center"><a href="#quick-start">Quick start</a> &nbsp; · &nbsp; <a href="#inside-zyngit">Screenshots</a> &nbsp; · &nbsp; <a href="docs/guide.md">Guide &amp; privacy</a> &nbsp; · &nbsp; <a href="https://github.com/zyntarvo/ZYNGIT/releases/tag/v0.4.3">Release notes</a></p>
+<p align="center"><strong>v0.5.0</strong> &nbsp; · &nbsp; Portable ZIP &nbsp; · &nbsp; English by default &nbsp; · &nbsp; <a href="LICENSE">MIT</a></p>
+<p align="center"><a href="#quick-start">Quick start</a> &nbsp; · &nbsp; <a href="#inside-zyngit">Screenshots</a> &nbsp; · &nbsp; <a href="docs/guide.md">Guide &amp; privacy</a> &nbsp; · &nbsp; <a href="https://github.com/zyntarvo/ZYNGIT/releases/tag/v0.5.0">Release notes</a></p>
 
 [![ZYNGIT dashboard with repository cards, download totals and an activity feed](docs/design/hero.png)](#inside-zyngit)
 
 ## Quick start
 
-1. [Download the Windows x64 ZIP](https://github.com/zyntarvo/ZYNGIT/releases/download/v0.4.3/ZYNGIT-0.4.3-Windows-x64.zip). [Verify the checksum](docs/guide.md#verify-the-download), extract the whole folder and run **ZYNGIT.exe**. Keep **WebView2Loader.dll** beside it. The build is unsigned and uses Microsoft Edge WebView2.
+1. [Download the Windows x64 ZIP](https://github.com/zyntarvo/ZYNGIT/releases/download/v0.5.0/ZYNGIT-0.5.0-Windows-x64.zip). [Verify the checksum](docs/guide.md#verify-the-download), extract the whole folder and run **ZYNGIT.exe**. Keep **ZYNGIT-Monitor.exe** and **WebView2Loader.dll** beside it. The build is unsigned and uses Microsoft Edge WebView2.
 2. Create a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) for the repositories you want to manage. Start with read access. [Check permissions](docs/guide.md#github-access) before enabling writes.
 3. Connect your account and take the guided tour. Try the practice README, switch between visual editing and Markdown, then check your preview. The practice file stays out of your repositories.
 
 ## Inside ZYNGIT
+
+### Notifications that follow you
+
+<table>
+<tr>
+<td width="48%" valign="middle">
+<img src="docs/motion/alerts.gif" width="450" alt="Tour preview of a ZYNGIT popup alongside its Telegram copy">
+</td>
+<td width="52%" valign="middle">
+
+**While ZYNGIT is open or in the tray**
+
+Turn on **ZYNGIT notifications** in Settings. Get desktop popups across accounts, choose a sound and mute individual projects. No agent is required.
+
+**After you quit ZYNGIT**
+
+Choose **Settings → Install as service** to keep checking GitHub without a tray icon. The optional agent runs while you are signed in to Windows. Try **Quit and test after 5 seconds** to check delivery.
+
+**On your phone**
+
+Link Telegram and enable forwarding for copies in either mode. To preview the alerts without sending a message, try step 13 in the tour.
+
+[Setup and privacy](docs/guide.md#notifications-and-privacy) · [Agent guide](docs/guide.md#notification-service-for-windows)
+
+</td>
+</tr>
+</table>
+
+<sub>Illustrative Telegram preview with fictional events. Checks run every 75 seconds while the PC is awake and online. GitHub events can arrive later.</sub>
 
 **From an issue to a README edit.** Open the issue inbox, inspect a project, change a heading in the visual editor and check the Markdown and rendered preview. Nothing is committed until you save.
 
@@ -32,7 +61,7 @@ Weather is on by default. **Auto** follows the calendar. Choose a season in Sett
 
 ![Snow reacting to the pointer, sprouting leaves, birds at sunset and autumn rain on four repository cards](docs/motion/seasons.gif)
 
-### The 19-step tour
+### The 21-step tour
 
 Select a chapter, then open any screenshot at full size. The recordings and screenshots use the English interface with fictional projects, accounts and activity. The practice editor works locally.
 
@@ -128,26 +157,38 @@ Select a chapter, then open any screenshot at full size. The recordings and scre
 </details>
 
 <details>
-<summary><strong>12–14 &nbsp; Notifications · Popups, Telegram and tray</strong></summary>
+<summary><strong>12–16 &nbsp; Notifications · Windows, Telegram and the optional agent</strong></summary>
 
 <table>
 <tr>
 <td width="50%" valign="top">
 <strong>12 &nbsp; Choose alerts</strong><br>
-<sub>Try the popup and adjust the sound.</sub><br><br>
+<sub>Choose popup and sound settings. No agent is required while the app is running.</sub><br><br>
 <a href="docs/images/12-notifications.png"><img src="docs/images/12-notifications.png" alt="Choose alerts in the ZYNGIT tour" width="430"></a>
 </td>
 <td width="50%" valign="top">
-<strong>13 &nbsp; Link Telegram</strong><br>
-<sub>Connect a chat to receive the same alerts.</sub><br><br>
-<a href="docs/images/13-telegram.png"><img src="docs/images/13-telegram.png" alt="Link Telegram in the ZYNGIT tour" width="430"></a>
+<strong>13 &nbsp; One event, two alerts</strong><br>
+<sub>Cycle through sample stars, downloads, comments and forks.</sub><br><br>
+<a href="docs/images/13-alert-preview.png"><img src="docs/images/13-alert-preview.png" alt="One event, two alerts in the ZYNGIT tour" width="430"></a>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<strong>14 &nbsp; Link Telegram</strong><br>
+<sub>Connect a chat and choose whether to forward alerts.</sub><br><br>
+<a href="docs/images/14-telegram.png"><img src="docs/images/14-telegram.png" alt="Link Telegram in the ZYNGIT tour" width="430"></a>
+</td>
+<td width="50%" valign="top">
+<strong>15 &nbsp; Keep checking after exit</strong><br>
+<sub>Compare tray mode, dashboard startup and the notification agent.</sub><br><br>
+<a href="docs/images/15-tray-startup.png"><img src="docs/images/15-tray-startup.png" alt="Keep checking after exit in the ZYNGIT tour" width="430"></a>
 </td>
 </tr>
 <tr>
 <td colspan="2" valign="top">
-<strong>14 &nbsp; Keep watching</strong><br>
-<sub>Set tray behavior and Windows startup.</sub><br><br>
-<a href="docs/images/14-tray-startup.png"><img src="docs/images/14-tray-startup.png" alt="Keep watching in the ZYNGIT tour" width="860"></a>
+<strong>16 &nbsp; Test the agent</strong><br>
+<sub>Quit ZYNGIT and check delivery five seconds later.</sub><br><br>
+<a href="docs/images/16-agent.png"><img src="docs/images/16-agent.png" alt="Test the agent in the ZYNGIT tour" width="860"></a>
 </td>
 </tr>
 </table>
@@ -155,31 +196,31 @@ Select a chapter, then open any screenshot at full size. The recordings and scre
 </details>
 
 <details>
-<summary><strong>15–18 &nbsp; Appearance · All four seasons</strong></summary>
+<summary><strong>17–20 &nbsp; Appearance · All four seasons</strong></summary>
 
 <table>
 <tr>
 <td width="50%" valign="top">
-<strong>15 &nbsp; Winter</strong><br>
+<strong>17 &nbsp; Winter</strong><br>
 <sub>Move the pointer through falling snow.</sub><br><br>
-<a href="docs/images/15-winter.png"><img src="docs/images/15-winter.png" alt="Winter in the ZYNGIT tour" width="430"></a>
+<a href="docs/images/17-winter.png"><img src="docs/images/17-winter.png" alt="Winter in the ZYNGIT tour" width="430"></a>
 </td>
 <td width="50%" valign="top">
-<strong>16 &nbsp; Spring</strong><br>
+<strong>18 &nbsp; Spring</strong><br>
 <sub>Watch leaves grow along the branch.</sub><br><br>
-<a href="docs/images/16-spring.png"><img src="docs/images/16-spring.png" alt="Spring in the ZYNGIT tour" width="430"></a>
+<a href="docs/images/18-spring.png"><img src="docs/images/18-spring.png" alt="Spring in the ZYNGIT tour" width="430"></a>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<strong>17 &nbsp; Summer</strong><br>
+<strong>19 &nbsp; Summer</strong><br>
 <sub>Follow birds across the sunlit waves.</sub><br><br>
-<a href="docs/images/17-summer.png"><img src="docs/images/17-summer.png" alt="Summer in the ZYNGIT tour" width="430"></a>
+<a href="docs/images/19-summer.png"><img src="docs/images/19-summer.png" alt="Summer in the ZYNGIT tour" width="430"></a>
 </td>
 <td width="50%" valign="top">
-<strong>18 &nbsp; Autumn</strong><br>
+<strong>20 &nbsp; Autumn</strong><br>
 <sub>See rain and leaves drift across the card.</sub><br><br>
-<a href="docs/images/18-autumn.png"><img src="docs/images/18-autumn.png" alt="Autumn in the ZYNGIT tour" width="430"></a>
+<a href="docs/images/20-autumn.png"><img src="docs/images/20-autumn.png" alt="Autumn in the ZYNGIT tour" width="430"></a>
 </td>
 </tr>
 </table>
@@ -187,14 +228,14 @@ Select a chapter, then open any screenshot at full size. The recordings and scre
 </details>
 
 <details>
-<summary><strong>19 &nbsp; Settings · Replay the tour</strong></summary>
+<summary><strong>21 &nbsp; Settings · Replay the tour</strong></summary>
 
 <table>
 <tr>
 <td colspan="2" valign="top">
-<strong>19 &nbsp; Replay the tour</strong><br>
+<strong>21 &nbsp; Replay the tour</strong><br>
 <sub>Open Settings and select Take the ZYNGIT tour.</sub><br><br>
-<a href="docs/images/19-replay.png"><img src="docs/images/19-replay.png" alt="Replay the tour in the ZYNGIT tour" width="860"></a>
+<a href="docs/images/21-replay.png"><img src="docs/images/21-replay.png" alt="Replay the tour in the ZYNGIT tour" width="860"></a>
 </td>
 </tr>
 </table>
@@ -214,7 +255,7 @@ Select a chapter, then open any screenshot at full size. The recordings and scre
 
 - The dashboard lists repositories owned by the selected GitHub account. It does not mix in projects you can access only through an organization or collaboration.
 - **Downloads** counts downloads of files attached to GitHub releases. GitHub's **Code → Download ZIP** source archives are outside that count.
-- ZYNGIT checks for changes every 75 seconds while running. Some event and release checks rotate across repositories, and GitHub may delay events.
+- ZYNGIT checks for changes every 75 seconds while the app or agent is running. Some event and release checks rotate across repositories, and GitHub may delay events.
 
 ## Privacy and source
 
@@ -232,11 +273,12 @@ cargo build --release --locked
 cargo test --release --locked
 ```
 
-The executable is in `target/release`. Keep the matching WebView2 loader beside it. For the interface tests, install Python, Playwright and Google Chrome, then run the following commands.
+Both executables are in `target/release`. Keep the matching WebView2 loader beside it. For the interface tests, install Python, Playwright and Google Chrome, then run the following commands.
 
 ```powershell
 python -B tests/ui.py
 python -B tests/tour_test.py
+python -B tests/service_test.py
 ```
 
 The interface tests use simulated accounts and a mock desktop bridge. Only run optional live tests deliberately. Third-party assets retain their [own licenses](ui/licenses.txt).

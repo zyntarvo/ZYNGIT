@@ -52,6 +52,9 @@ const T = (ru, en) => (prefs.en ? en : ru),
       : "—";
 const errorText = (e) => {
   const err = {
+    monitor: T("Не удалось обновить сервис. Проверьте права и повторите.", "Could not update the notification service. Check permissions and retry."),
+    monitor_path: T("Используйте более короткий путь к папке программы.", "Move the app to a shorter folder path."),
+    monitor_missing: T("Распакуйте ZYNGIT-Monitor.exe рядом с ZYNGIT.exe.", "Extract ZYNGIT-Monitor.exe next to ZYNGIT.exe."),
     browser: T(
       "Windows не удалось открыть браузер.",
       "Windows couldn't open your browser.",
@@ -268,7 +271,7 @@ function fresh(s, source, list, fn) {
     if (!seen.has(id)) fn(e, !!prev);
     seen.add(id);
   }
-  s.sources.set(source, new Set([...seen].slice(-500)));
+  s.sources.set(source,source === "followers" ? new Set(list.map(e=>String(e.id))) : new Set([...seen].slice(-500)));
 }
 async function metricsFor(s, r, release) {
   let user = s.login,
@@ -351,7 +354,9 @@ async function refresh(s, manual = false) {
     for (const name of s.issueCache.keys())
       if (!owned.has(name)) s.issueCache.delete(name);
     if (sessions.get(user) !== s) return;
-    let old = new Map(s.rows.map((r) => [r.full_name, r]));
+    let old = s.previous || new Map(s.rows.map((r) => [r.full_name, r]));
+    const resumed = !!s.previous;
+    delete s.previous;
     for (const r of rows) {
       let prev = old.get(r.full_name);
       if (prev) {
@@ -395,8 +400,8 @@ async function refresh(s, manual = false) {
     });
     let covered = new Set();
     function onEvent(e, live) {
-      if (s.seen.has(e.id)) return;
-      s.seen.add(e.id);
+      if (s.seen.has(String(e.id))) return;
+      s.seen.add(String(e.id));
       if (s.seen.size > 4000) s.seen.delete(s.seen.values().next().value);
       let name = e.repo?.name;
       if (!allNames.has(name)) return;
@@ -431,6 +436,12 @@ async function refresh(s, manual = false) {
     }
     await soft(async () => {
       const list = await api("received", {}, user);
+      if (resumed) {
+        for (const item of list.slice(0,28).reverse()) {
+          if (!s.seen.delete(String(item.id))) continue;
+          onEvent(item,false);
+        }
+      }
       fresh(s, "received", list, onEvent);
     });
     // Include unwatched repositories in a bounded round robin.
@@ -562,6 +573,7 @@ async function refresh(s, manual = false) {
     }
   } finally {
     s.busy = false;
+    if (s.last && sessions.get(user) === s) await syncMonitor(s);
     if (user === current && sessions.get(user) === s) {
       if ($("cards")) updateDash();
       else draw();
@@ -587,6 +599,7 @@ function testPopup(r) {
 }
 function persist() {
   save("prefs", prefs);
+  syncMonitor();
   document.body.classList.toggle("calm", !prefs.motion);
   return call("preferences", { keep: prefs.keep, en: prefs.en });
 }

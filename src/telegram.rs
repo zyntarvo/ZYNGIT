@@ -3,7 +3,6 @@ use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use serde_json::{json, Value};
 use std::sync::Mutex;
 use std::time::Duration;
-use tauri::WebviewWindow;
 
 // The browser only sees an opaque one-time ticket. Keep device credentials in Rust.
 #[derive(Default)]
@@ -46,7 +45,7 @@ fn normalize(raw: &str) -> R<String> {
 
 fn request(action: &str, key: &str, body: &Value) -> R<Value> {
     let client = ureq::AgentBuilder::new()
-        .user_agent("ZYNGIT-Desktop/0.4.3")
+        .user_agent("ZYNGIT-Desktop/0.5.0")
         .timeout(Duration::from_secs(14))
         .redirects(0)
         .build();
@@ -73,7 +72,7 @@ fn request(action: &str, key: &str, body: &Value) -> R<Value> {
 fn info(v: &Value) -> Value {
     json!({"label":v["label"],"active":v["active"]==true})
 }
-fn run(action: &str, p: &Value) -> R<Value> {
+pub(crate) fn run(action: &str, p: &Value) -> R<Value> {
     let device = "telegram";
     let read = || -> R<Value> {
         serde_json::from_str(&vault_read(device, true)?).map_err(|_| "vault".into())
@@ -159,13 +158,6 @@ fn run(action: &str, p: &Value) -> R<Value> {
         }
         _ => Err("invalid".into()),
     }
-}
-#[tauri::command]
-pub async fn bridge(window: WebviewWindow, action: String, payload: Value) -> R<Value> {
-    crate::main_only(&window)?;
-    tauri::async_runtime::spawn_blocking(move || run(&action, &payload))
-        .await
-        .map_err(|_| "tg_network")?
 }
 #[cfg(test)]
 mod tests {

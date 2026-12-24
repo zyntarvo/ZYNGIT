@@ -308,3 +308,31 @@ dialog .tourLaunch {
     transition: none !important;
   }
 }
+
+.guideExample.sample {
+  width: min(450px,calc(100vw - 470px));
+  max-height: 92vh;
+  overflow: auto;
+  background: radial-gradient(ellipse at 5% 0%,#243154,transparent 57%),#10131e;
+}
+.guideExample.sample .lessonHead, .guideExample.agent .lessonHead {margin-bottom:16px}
+.guideExample.sample small,.guideExample.agent small {font-weight:500}
+.noticeStage {margin:0 auto 17px; max-width:400px}
+.noticeStage .toast {position:relative;inset:auto;width:100%;height:174px;box-shadow:0 9px 20px #05071635}
+.sampleFlow {width:2px;height:32px;background:#445986;position:relative;margin:auto}
+.sampleFlow::before {content:"";position:absolute;left:-2px;width:6px;height:6px;border-radius:50%;background:#81dafa;box-shadow:0 0 11px 3px #51adff91;animation:sendSample 1.8s ease-in-out infinite}
+@keyframes sendSample {0%{opacity:0;transform:translateY(0)}18%,70%{opacity:1}84%,100%{opacity:0;transform:translateY(27px)}}
+.chatSample {
+  background:radial-gradient(ellipse at top right,#21456e70,transparent 75%),#111e2d;
+  border:1px solid #35506a;
+  border-radius:18px;
+  padding:14px 18px 16px;
+}
+.chatSample .flex {gap:10px;font-size:14px}
+.sampleSend {display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:linear-gradient(155deg,#52ceff,#1680df)}
+.chatSample small {color:#a1bdd8;font-size:12px}
+.sampleMsg {padding:11px 15px;border-radius:14px 14px 14px 4px;background:#213955;width:fit-content;min-width:68%;margin-top:12px;animation:arrive .3s .18s both}
+.sampleMsg p {color:#e2ebff;font-size:14px;line-height:1.55;margin:3px 0}
+.sampleMsg small {color:#92ceff;font-size:11px}
+.guideExample.agent .lessonHead {margin-bottom:0}
+.guideExample.agent .primary.marked {outline:2px solid #97a4ff;outline-offset:-2px}

@@ -469,7 +469,7 @@ button:disabled {
   position: absolute;
   bottom: 0;
 }
-.toast #who {
+.toast [data-notice="who"] {
   font-size: 11px;
   color: #aab5cd;
   text-align: right;
@@ -1403,3 +1403,20 @@ dialog:not(.wide) {
 .splashCtrl:hover {
   opacity: 1;
 }
+
+.serviceState {
+  margin-left:auto; font-size:12px; color:#afb7cb; font-weight:600;
+}
+.serviceState.live {color:#63dfca}
+.serviceState.live::before {content:"";display:inline-block;width:6px;height:6px;background:currentColor;margin:0 7px 2px 0;border-radius:50%;box-shadow:0 0 9px #57e4ce80}
+.serviceHero {
+  padding:18px; border-radius:14px; border:1px solid #394465;
+  background:radial-gradient(ellipse at top right,#624af329,transparent 75%),linear-gradient(135deg,#202e50,#171a29);
+}
+.serviceHero .flex {gap:11px; font-size:16px}
+.serviceHero svg {color:#91bcff}
+.serviceHero p {margin:10px 0 0;line-height:1.58;color:#c5cfe6}
+.serviceList {background:#10131d;border:1px solid #2c3347;border-radius:12px;padding:3px 14px}
+.serviceList>div {display:flex;align-items:center;gap:10px;color:#becbff;padding:11px 0;font-size:13px}
+.serviceList>div+div {border-top:1px solid #262d3f}
+.serviceList span {flex:1;color:#dce2f3}

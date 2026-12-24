@@ -1,6 +1,12 @@
 #![windows_subsystem = "windows"]
+mod controller;
 mod github;
+mod notice;
+#[allow(dead_code)]
+mod service;
 mod telegram;
+#[allow(dead_code)]
+mod watch;
 use github::R;
 use serde_json::Value;
 use std::{
@@ -12,7 +18,7 @@ use tauri::{
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
     AppHandle, Emitter, Manager, WebviewWindow,
 };
-use windows_sys::Win32::Media::Audio::{PlaySoundW, SND_ASYNC, SND_MEMORY, SND_NODEFAULT};
+
 use winreg::{enums::*, RegKey};
 static TRAY: AtomicBool = AtomicBool::new(true);
 const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -193,36 +199,14 @@ mod link_tests {
 #[tauri::command]
 async fn popup(window: WebviewWindow, data: Value, sound: bool) -> R<()> {
     main_only(&window)?;
-    let w = window
-        .app_handle()
-        .get_webview_window("toast")
-        .ok_or("window")?;
-    if let Some(m) = window
-        .current_monitor()
-        .ok()
-        .flatten()
-        .or_else(|| window.primary_monitor().ok().flatten())
-    {
-        let a = m.work_area();
-        let f = m.scale_factor();
-        let x = a.position.x + a.size.width as i32 - (420. * f) as i32;
-        let y = a.position.y + a.size.height as i32 - (195. * f) as i32;
-        let _ = w.set_position(tauri::PhysicalPosition::new(x, y));
-        let _ = w.set_size(tauri::LogicalSize::new(400., 174.));
-    }
-    w.emit("notice", data).map_err(|_| "window")?;
-    w.show().map_err(|_| "window")?;
-    if sound {
-        static CHIME: &[u8] = include_bytes!("../icons/chime.wav");
-        unsafe {
-            PlaySoundW(
-                CHIME.as_ptr().cast(),
-                std::ptr::null_mut(),
-                SND_MEMORY | SND_ASYNC | SND_NODEFAULT,
-            );
-        }
-    }
-    Ok(())
+    notice::display(&window, data, sound)
+}
+#[tauri::command]
+async fn bridge(window: WebviewWindow, action: String, payload: Value) -> R<Value> {
+    crate::main_only(&window)?;
+    tauri::async_runtime::spawn_blocking(move || telegram::run(&action, &payload))
+        .await
+        .map_err(|_| "tg_network")?
 }
 #[tauri::command]
 fn dismiss(window: WebviewWindow, id: String, open: bool) {
@@ -251,7 +235,8 @@ fn main() {
             forget,
             startup,
             preferences,
-            telegram::bridge,
+            bridge,
+            controller::monitor,
             external,
             popup,
             dismiss,

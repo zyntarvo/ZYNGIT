@@ -13,7 +13,7 @@ with sync_playwright() as driver:
   page.wait_for_selector('#token')
   page.evaluate("""en=>{
     save('users',[{login:'sam',id:1}])
-    save('prefs',en ? {weather:false,en,season:'autumn'} : {en})
+    save('prefs',en ? {weather:false,notices:false,en,season:'autumn'} : {en})
   }""",en)
   page.reload()
   page.wait_for_selector('#guide')
@@ -29,6 +29,15 @@ with sync_playwright() as driver:
    assert bounds['x']>=0 and bounds['y']>=0 and bounds['x']+bounds['width']<=width and bounds['y']+bounds['height']<=height
    if i in (0,2,3,4,7,8,9,12,16,18):
     page.screenshot(path=out/f'tour-{width}-{i}.png')
+   if topic=='sample':
+    page.wait_for_selector('.noticeStage .toast')
+    assert page.locator('.sampleMsg b').inner_text()==page.locator('.noticeStage [data-notice=title]').inner_text()
+    page.locator('[data-next-sample]').click()
+    assert '+12' in page.locator('.sampleMsg').inner_text()
+    assert page.evaluate("mockCalls.length")==count
+   if topic=='agent':
+    assert page.locator('.guideExample.agent').evaluate('el=>el.inert')
+    assert page.locator('.guideExample .primary').count()==1
    if topic=='visual':
     page.locator('#rich h1').click()
     page.keyboard.press('End');page.keyboard.insert_text(' Test')
