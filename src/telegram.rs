@@ -45,7 +45,7 @@ fn normalize(raw: &str) -> R<String> {
 
 fn request(action: &str, key: &str, body: &Value) -> R<Value> {
     let client = ureq::AgentBuilder::new()
-        .user_agent("ZYNGIT-Desktop/0.5.0")
+        .user_agent("ZYNGIT-Desktop/0.5.1")
         .timeout(Duration::from_secs(14))
         .redirects(0)
         .build();

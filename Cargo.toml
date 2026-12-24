@@ -1,6 +1,6 @@
 [package]
 name="zyngit"
-version="0.5.0"
+version="0.5.1"
 edition="2021"
 build="build.rs"
 [[bin]]
@@ -13,6 +13,8 @@ test=false
 [build-dependencies]
 tauri-build="2"
 [dependencies]
+time={version="0.3",features=["parsing"]}
+rusqlite={version="0.32.1",features=["bundled"]}
 getrandom="0.3"
 tauri={version="2",features=["tray-icon","image-png"]}
 tauri-plugin-single-instance="2"

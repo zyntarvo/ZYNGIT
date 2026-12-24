@@ -1,13 +1,13 @@
 # ZYNGIT for Windows
 
-[Download v0.5.0](https://github.com/zyntarvo/ZYNGIT/releases/tag/v0.5.0) · [Screenshots](../README.md#inside-zyngit)
+[Download v0.5.1](https://github.com/zyntarvo/ZYNGIT/releases/tag/v0.5.1) · [Screenshots](../README.md#inside-zyngit)
 
 ## Verify the download
 
 Download the Windows ZIP and `SHA256SUMS.txt` from the same release. Check the archive before extracting it.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\ZYNGIT-0.5.0-Windows-x64.zip
+Get-FileHash -Algorithm SHA256 .\ZYNGIT-0.5.1-Windows-x64.zip
 ```
 
 Compare the result with the line for the ZIP. The Windows build is unsigned. Extract the entire archive and keep both EXE files and the loader DLL together. If the app does not start, check that the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) is installed. To update, quit the app from the tray before replacing the folder. If you move it, toggle Windows startup off and back on to update the path.
@@ -34,6 +34,14 @@ Some notification, profile and contribution data can depend on the token type. G
 - Open **Issues** in the summary to filter by repository. On a card, open the issue or pull request count to focus on that project.
 - Open **Files** and select a branch before editing. Visual editing is for Markdown. Local preview runs in the app. GitHub preview sends text to the GitHub Markdown API. **Save to GitHub** creates a commit in the displayed branch.
 - **Settings → Take the ZYNGIT tour** replays the guide. Weather is enabled on first use. Auto follows calendar months, or you can select a season.
+
+## Activity history
+
+Activity shows events for connected accounts. Scroll down to load older entries. Select an event to open its repository, issue or release. The app and the optional agent share a local SQLite database that stores event details, including repository names, actors, notification titles and timestamps. Entries have no automatic expiry or fixed count limit. Access to the Windows profile can expose this data.
+
+**Clear** asks for confirmation and removes saved activity for all currently connected accounts on this computer. It keeps the last polling position to prevent old events from reappearing. It leaves GitHub data, Telegram messages, sign-ins and notification settings unchanged. Disconnecting an account hides its history until you reconnect it. To remove that history, clear it while the account is connected.
+
+On the first start after updating, ZYNGIT imports recent activity available through GitHub. Previous versions kept the feed in memory. Events no longer available through GitHub may be missing. Release downloads are counter changes and cannot be reconstructed individually.
 
 ## Notifications and privacy
 

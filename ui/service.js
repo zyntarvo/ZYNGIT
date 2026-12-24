@@ -29,6 +29,7 @@ function monitorCommand(action, one) {
   const invoke = async () => {
     if (action === "sync" && !serviceState.enabled) return;
     const config = { en:prefs.en, notices:prefs.notices, sound:prefs.sound,
+      ids:Object.fromEntries([...sessions].map(([u,s])=>[u,s.id])),
       accounts:Object.fromEntries([...sessions].map(([u,s])=>[u,[...s.muted]])) };
     let snapshots = null;
     if (action === "install" || action === "sync") {

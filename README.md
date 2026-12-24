@@ -6,21 +6,27 @@
 <p align="center">Track every repository, answer issues and get alerts on Windows and Telegram.</p>
 
 <p align="center">
-  <a href="https://github.com/zyntarvo/ZYNGIT/releases/download/v0.5.0/ZYNGIT-0.5.0-Windows-x64.zip"><img src="docs/design/download.png" width="310" alt="Download ZYNGIT for Windows x64"></a>
+  <a href="https://github.com/zyntarvo/ZYNGIT/releases/download/v0.5.1/ZYNGIT-0.5.1-Windows-x64.zip"><img src="docs/design/download.png" width="310" alt="Download ZYNGIT for Windows x64"></a>
 </p>
 
-<p align="center"><strong>v0.5.0</strong> &nbsp; · &nbsp; Portable ZIP &nbsp; · &nbsp; English by default &nbsp; · &nbsp; <a href="LICENSE">MIT</a></p>
-<p align="center"><a href="#quick-start">Quick start</a> &nbsp; · &nbsp; <a href="#inside-zyngit">Screenshots</a> &nbsp; · &nbsp; <a href="docs/guide.md">Guide &amp; privacy</a> &nbsp; · &nbsp; <a href="https://github.com/zyntarvo/ZYNGIT/releases/tag/v0.5.0">Release notes</a></p>
+<p align="center"><strong>v0.5.1</strong> &nbsp; · &nbsp; Portable ZIP &nbsp; · &nbsp; English by default &nbsp; · &nbsp; <a href="LICENSE">MIT</a></p>
+<p align="center"><a href="#quick-start">Quick start</a> &nbsp; · &nbsp; <a href="#inside-zyngit">Screenshots</a> &nbsp; · &nbsp; <a href="docs/guide.md">Guide &amp; privacy</a> &nbsp; · &nbsp; <a href="https://github.com/zyntarvo/ZYNGIT/releases/tag/v0.5.1">Release notes</a></p>
 
 [![ZYNGIT dashboard with repository cards, download totals and an activity feed](docs/design/hero.png)](#inside-zyngit)
 
 ## Quick start
 
-1. [Download the Windows x64 ZIP](https://github.com/zyntarvo/ZYNGIT/releases/download/v0.5.0/ZYNGIT-0.5.0-Windows-x64.zip). [Verify the checksum](docs/guide.md#verify-the-download), extract the whole folder and run **ZYNGIT.exe**. Keep **ZYNGIT-Monitor.exe** and **WebView2Loader.dll** beside it. The build is unsigned and uses Microsoft Edge WebView2.
+1. [Download the Windows x64 ZIP](https://github.com/zyntarvo/ZYNGIT/releases/download/v0.5.1/ZYNGIT-0.5.1-Windows-x64.zip). [Verify the checksum](docs/guide.md#verify-the-download), extract the whole folder and run **ZYNGIT.exe**. Keep **ZYNGIT-Monitor.exe** and **WebView2Loader.dll** beside it. The build is unsigned and uses Microsoft Edge WebView2.
 2. Create a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) for the repositories you want to manage. Start with read access. [Check permissions](docs/guide.md#github-access) before enabling writes.
 3. Connect your account and take the guided tour. Try the practice README, switch between visual editing and Markdown, then check your preview. The practice file stays out of your repositories.
 
 ## Inside ZYNGIT
+
+### Activity that stays on your PC
+
+Scroll the Activity panel to revisit earlier events across connected accounts. ZYNGIT saves the feed locally across restarts, including changes the optional agent detects while the dashboard is closed. Muting a repository silences its alerts without hiding its activity.
+
+**Clear** asks for confirmation before removing the local feed for all connected accounts. Future events still appear. [History and privacy](docs/guide.md#activity-history)
 
 ### Notifications that follow you
 
@@ -89,7 +95,7 @@ Select a chapter, then open any screenshot at full size. The recordings and scre
 </td>
 <td width="50%" valign="top">
 <strong>04 &nbsp; Follow activity</strong><br>
-<sub>Open the project or thread behind an event.</sub><br><br>
+<sub>Scroll back through saved events or clear local history.</sub><br><br>
 <a href="docs/images/04-activity.png"><img src="docs/images/04-activity.png" alt="Follow activity in the ZYNGIT tour" width="430"></a>
 </td>
 </tr>
@@ -279,6 +285,7 @@ Both executables are in `target/release`. Keep the matching WebView2 loader besi
 python -B tests/ui.py
 python -B tests/tour_test.py
 python -B tests/service_test.py
+python -B tests/activity_test.py
 ```
 
 The interface tests use simulated accounts and a mock desktop bridge. Only run optional live tests deliberately. Third-party assets retain their [own licenses](ui/licenses.txt).

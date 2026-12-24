@@ -1420,3 +1420,10 @@ dialog:not(.wide) {
 .serviceList>div {display:flex;align-items:center;gap:10px;color:#becbff;padding:11px 0;font-size:13px}
 .serviceList>div+div {border-top:1px solid #262d3f}
 .serviceList span {flex:1;color:#dce2f3}
+
+.feed .timeline {min-height:0;overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none}
+.clearFeed {color:#aab6d5;font-size:12px;padding:6px;border-radius:7px;font-weight:600}
+.clearFeed:hover,.clearFeed:focus-visible {background:#293248;color:#e5eaff}
+.feedtitle {gap:6px}
+.feedtitle .pill {flex-shrink:0}
+.olderFeed {flex:none;margin:8px auto}

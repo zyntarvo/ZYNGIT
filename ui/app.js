@@ -276,7 +276,7 @@ function login() {
      if (i < 0) users.push(u);
      else users[i] = u;
      save("users", users);
-     session(u);
+     await loadHistory(session(u),true);
      await syncMonitor();
      if (dialogSeq === id) switchUser(u.login);
      else refresh(sessions.get(u.login));
@@ -374,9 +374,13 @@ function settingsBody() {
 function renderFeed() {
   const el = $("feed");
   if (!el) return;
-  let y = el.querySelector(".timeline")?.scrollTop || 0,
+  const prior=el.querySelector(".timeline");
+  const top=prior?.getBoundingClientRect().top || 0;
+  const anchor=prior?.scrollTop>0 && [...prior.querySelectorAll(".event")].find(b=>b.getBoundingClientRect().bottom>top);
+  const offset=anchor && anchor.getBoundingClientRect().top-top;
+  let y = prior?.scrollTop || 0,
     ev = activeFeed();
-  el.innerHTML = `<div class="flex feedtitle"><h2>${T("Активность", "Activity")}</h2><span class="pill">${T("Все", "All")}</span><div class="grow"></div>${ib("SlidersHorizontal", T("Настройки", "Settings"), settings)}</div><div class="timeline">${
+  el.innerHTML = `<div class="flex feedtitle"><h2>${T("Активность", "Activity")}</h2><span class="pill">${T("Все", "All")}</span><div class="grow"></div>${ev.length ? btn(T("Очистить","Clear"),clearHistory,"","clearFeed") : ""}${ib("SlidersHorizontal", T("Настройки", "Settings"), settings)}</div><div class="timeline" tabindex="0">${
     ev
       .map((e) => {
         let [ic, color] = events[e.type],
@@ -389,7 +393,7 @@ function renderFeed() {
               : m < 1440
                 ? Math.floor(m / 60) + T(" ч", "h")
                 : date(e.time);
-        return `<button class="event" ${act(() => openEvent(e))}><div class="tile" style="--c:var(--${color})">${I(ic, 17)}</div><div class="evbody"><div class="flex"><b>${eventTitle(e.type)}</b><time>${tm}</time></div><p title="${esc(e.body)}">${esc(e.body || e.repo)}</p><small>${esc("@" + e.user + " • " + (e.repo?.split("/").pop() || ""))}</small></div></button>`;
+        return `<button class="event" data-entry="${esc(e.user+":"+e.id)}" ${act(() => openEvent(e))}><div class="tile" style="--c:var(--${color})">${I(ic, 17)}</div><div class="evbody"><div class="flex"><b>${eventTitle(e.type)}</b><time>${tm}</time></div><p title="${esc(e.body)}">${esc(e.body || e.repo)}</p><small>${esc("@" + e.user + " • " + (e.repo?.split("/").pop() || ""))}</small></div></button>`;
       })
       .join("") ||
     '<p class="muted">' +
@@ -398,13 +402,19 @@ function renderFeed() {
         "Activity from connected accounts will appear here.",
       ) +
       "</p>"
-  }</div>${btn(T("Проверить уведомление", "Test notification"), () => testPopup(), "BellRing")}`;
-  el.querySelector(".timeline").scrollTop = y;
+  }${nextHistorySession()?btn(T("Показать ещё","Load more"),fetchOlder,"","btn olderFeed"):""}</div>${btn(T("Проверить уведомление", "Test notification"), () => testPopup(), "BellRing")}`;
+  const line=el.querySelector(".timeline");
+  const same=anchor && [...line.querySelectorAll(".event")].find(b=>b.dataset.entry===anchor.dataset.entry);
+  line.scrollTop=same ? same.getBoundingClientRect().top-line.getBoundingClientRect().top-offset : y;
+  line.onscroll=()=>{
+    if (line.scrollHeight-line.clientHeight-line.scrollTop<200 && nextHistorySession()) fetchOlder();
+  };
 }
 function openEvent(e) {
   if (!sessions.has(e.user) || !leave()) return;
   if (current !== e.user) switchUser(e.user);
   let r = tokenUser().rows.find((x) => x.full_name === e.repo);
+  if(!r && e.repo) return msg(T("Репозиторий сейчас недоступен.","This repository is currently unavailable."));
   if (!r) return e.type === "follow" ? followers() : accounts();
   if (e.number && ["issue", "pr", "comment"].includes(e.type))
     return ticket(r, e.number);
@@ -475,7 +485,7 @@ function draw() {
  <div class="caption">${T("Рабочая область", "Workspace")}</div><button class="nav active" id="allNav" ${act(() => navChange("all"))}>${I("FolderGit2")}${T("Репозитории", "Repositories")} <span class="pill" id="total"></span></button>
  ${btn(T("Активность", "Activity"), toggleActivity, "Activity", "nav")}${btn(T("Релизы", "Releases"), () => navChange("releases"), "Tag", "nav releaseNav")}${btn(T("Уведомления", "Notifications"), settings, "Bell", "nav")}
  <div class="divider"></div><div class="caption">${T("Закреплено", "Pinned")}</div><div id="pins"></div><div class="space"></div>
- ${btn(T("Аккаунты", "Accounts"), accounts, "Users", "nav")}${btn(T("Настройки", "Settings"), settings, "Settings", "nav")}<div class="divider" style="margin:12px 8px"></div><button class="link" ${act(() => github("https://github.com/" + accname(s)))}><img src="gh.svg" style="width:17px;height:17px"><small>ZYNGIT · 0.5.0</small></button></aside>
+ ${btn(T("Аккаунты", "Accounts"), accounts, "Users", "nav")}${btn(T("Настройки", "Settings"), settings, "Settings", "nav")}<div class="divider" style="margin:12px 8px"></div><button class="link" ${act(() => github("https://github.com/" + accname(s)))}><img src="gh.svg" style="width:17px;height:17px"><small>ZYNGIT · 0.5.1</small></button></aside>
  <main><div class="heading flex"><h1 id="title"></h1><span id="count" class="tally"></span><div class="grow"></div>${btn(T("Открыть GitHub", "Open GitHub"), () => github("https://github.com/" + s.login + "?tab=repositories"), "ArrowUpRight")}</div>
  <div class="overview" id="overview"></div><div class="content" id="content" style="${feedOpen ? "" : "grid-template-columns:1fr"}"><section style="min-width:0"><div class="toolbar flex"><div class="tabs"><button id="allTab" ${act(() => navChange("all"))}>${T("Все", "All")} <span id="allcount"></span></button><button id="pinTab" ${act(() => navChange("pin"))}>${I("Pin", 15)}${T("Закреплённые", "Pinned")} <span id="pincount"></span></button></div><div class="grow"></div><div class="sort"><button id="sort" class="btn" ${act(
    (b) =>

@@ -2,6 +2,8 @@
 // Only --toast initializes Tauri. The watcher never opens a dashboard, tray or WebView.
 #[allow(dead_code)]
 mod github;
+#[allow(dead_code)]
+mod history;
 mod notice;
 #[allow(dead_code)]
 mod service;
@@ -155,6 +157,36 @@ fn poll(store: &Store, user: &str, local: &SyncSender<Job>, tg: &SyncSender<Job>
         return Ok(());
     };
     let mut state = store.snapshots();
+    if let Some(&account) = cfg.ids.get(user) {
+        let mut conn = history::open(store)?;
+        let now = history::now();
+        let entries = alerts
+            .iter()
+            .enumerate()
+            .map(|(index, alert)| {
+                let (id, time) = if let Some((key, stamp)) = &alert.source {
+                    let at = time::OffsetDateTime::parse(
+                        stamp,
+                        &time::format_description::well_known::Rfc3339,
+                    )
+                    .map(|v| (v.unix_timestamp_nanos() / 1_000_000) as i64)
+                    .unwrap_or(now);
+                    (key.clone(), at)
+                } else {
+                    (format!("agent:{now}:{index}"), now)
+                };
+                history::Entry {
+                    id,
+                    kind: alert.kind.into(),
+                    repo: alert.repo.clone(),
+                    body: alert.body.clone(),
+                    number: alert.number,
+                    time,
+                }
+            })
+            .collect::<Vec<_>>();
+        history::save(&mut conn, account, &entries, Some(&cursor)).map_err(|_| "history")?;
+    }
     state.insert(user.to_owned(), cursor);
     store.write("cursors.json", &state)?;
     if cfg.notices {
@@ -204,6 +236,7 @@ fn watch() -> R<()> {
         if let Some(user) = test_store.take_test() {
             let e = Alert {
                 kind: "test",
+                source: None,
                 repo: String::new(),
                 body: "ZYNGIT".into(),
                 number: None,

@@ -12,6 +12,7 @@
 *.dll
 *.zip
 *.db
+*.sqlite*
 *.pfx
 *.p12
 *.pyc

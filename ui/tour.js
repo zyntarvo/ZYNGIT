@@ -57,8 +57,8 @@ function tourPlan() {
     "#feed",
     "Лента активности",
     "Activity feed",
-    "Здесь собраны события всех аккаунтов. Нажмите на запись, чтобы перейти к задаче, релизу или проекту. Обновление идёт каждые 75 секунд, вручную — по стрелке вверху.",
-    "Events from all accounts appear here. Select an event to open the issue, release or project. ZYNGIT checks every 75 seconds. Use the refresh arrow at the top to check now.",
+    "Прокручивайте ленту, чтобы увидеть старые события. История хранится на этом компьютере. «Очистить» удалит её для всех подключённых аккаунтов. Новые события продолжат поступать.",
+    "Scroll back through events saved on this PC. Select an event to open it. Clear removes local history for all connected accounts after confirmation. New events will still appear.",
   );
   step(
     1,

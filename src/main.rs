@@ -1,6 +1,7 @@
 #![windows_subsystem = "windows"]
 mod controller;
 mod github;
+mod history;
 mod notice;
 #[allow(dead_code)]
 mod service;
@@ -38,6 +39,13 @@ fn show(app: &AppHandle) {
         let _ = w.unminimize();
         let _ = w.set_focus();
     }
+}
+#[tauri::command]
+async fn activity(window: WebviewWindow, request: history::Request) -> R<Value> {
+    main_only(&window)?;
+    tauri::async_runtime::spawn_blocking(move || history::handle(request))
+        .await
+        .map_err(|_| "history")?
 }
 #[tauri::command]
 async fn connect(window: WebviewWindow, token: String) -> R<Value> {
@@ -237,6 +245,7 @@ fn main() {
             preferences,
             bridge,
             controller::monitor,
+            activity,
             external,
             popup,
             dismiss,

@@ -70,6 +70,8 @@ async function init() {
     }
     tgDevice = await telegram("status").catch(() => null);
     await monitorCommand("resume").catch(error);
+    await Promise.all([...sessions.values()].map(s=>loadHistory(s,true)));
+    renderFeed();
     if (!users.length) login();
     await Promise.allSettled([...sessions.values()].map((s) => refresh(s)));
   } finally {

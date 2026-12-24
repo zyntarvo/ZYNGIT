@@ -52,6 +52,7 @@ const T = (ru, en) => (prefs.en ? en : ru),
       : "—";
 const errorText = (e) => {
   const err = {
+    history: T("Не удалось обновить историю активности на этом ПК.", "Could not update the local activity history."),
     monitor: T("Не удалось обновить сервис. Проверьте права и повторите.", "Could not update the notification service. Check permissions and retry."),
     monitor_path: T("Используйте более короткий путь к папке программы.", "Move the app to a shorter folder path."),
     monitor_missing: T("Распакуйте ZYNGIT-Monitor.exe рядом с ZYNGIT.exe.", "Extract ZYNGIT-Monitor.exe next to ZYNGIT.exe."),
@@ -135,7 +136,7 @@ function session(u) {
   const s = {
     ...u,
     rows: [],
-    feed: [],
+    feed: [], feedIds:new Set(), unsaved:[], more:null, cutoff:0, historyGeneration:0,
     busy: false,
     round: 0,
     errors: [],
@@ -248,20 +249,20 @@ function record(
   number = null,
   announce = true,
   when = Date.now(),
+  key = null,
 ) {
   if (sessions.get(s.login) !== s) return;
   let e = {
     user: s.login,
-    id: crypto.randomUUID(),
+    id: key || crypto.randomUUID(),
     type,
     repo,
     body,
     number,
-    time: when,
+    time: Number.isFinite(when) ? when : Date.now(),
   };
-  s.feed.unshift(e);
-  s.feed = s.feed.slice(0, 120);
-  if (announce) enqueue(e);
+  if (!key && s.pollFrom && s.pollFrom<=s.cutoff) return;
+  if (rememberActivity(s,e) && announce) enqueue(e);
 }
 function fresh(s, source, list, fn) {
   let prev = s.sources.get(source),
@@ -338,6 +339,7 @@ async function refresh(s, manual = false) {
   s.busy = true;
   s.errors = [];
   s.round++;
+  s.pollFrom = Date.now();
   if (user === current && $("sync")) syncStatus();
   try {
     let rows = (await listAPI("repos", {}, user)).filter(
@@ -347,7 +349,6 @@ async function refresh(s, manual = false) {
     );
     if (sessions.get(user) !== s) return;
     const owned = new Set(rows.map((r) => r.full_name));
-    s.feed = s.feed.filter((e) => !e.repo || owned.has(e.repo));
     queue = queue.filter(
       (e) => e.user !== user || !e.repo || owned.has(e.repo),
     );
@@ -355,7 +356,6 @@ async function refresh(s, manual = false) {
       if (!owned.has(name)) s.issueCache.delete(name);
     if (sessions.get(user) !== s) return;
     let old = s.previous || new Map(s.rows.map((r) => [r.full_name, r]));
-    const resumed = !!s.previous;
     delete s.previous;
     for (const r of rows) {
       let prev = old.get(r.full_name);
@@ -399,8 +399,8 @@ async function refresh(s, manual = false) {
       });
     });
     let covered = new Set();
-    function onEvent(e, live) {
-      if (s.seen.has(String(e.id))) return;
+    function onEvent(e, live, recover=false) {
+      if (s.seen.has(String(e.id)) && !recover) return;
       s.seen.add(String(e.id));
       if (s.seen.size > 4000) s.seen.delete(s.seen.values().next().value);
       let name = e.repo?.name;
@@ -422,7 +422,7 @@ async function refresh(s, manual = false) {
         e.payload?.pull_request?.number ||
         e.payload?.number;
       if (live && ["star", "fork", "push", "release"].includes(k)) return;
-      if (!live && s.feed.length >= 28) return;
+      if (!live && s.cutoff && !(Date.parse(e.created_at)>s.cutoff)) return;
       if (num) covered.add(name + "/" + num);
       record(
         s,
@@ -432,17 +432,13 @@ async function refresh(s, manual = false) {
         num,
         live,
         Date.parse(e.created_at),
+        "event:"+e.id,
       );
     }
     await soft(async () => {
       const list = await api("received", {}, user);
-      if (resumed) {
-        for (const item of list.slice(0,28).reverse()) {
-          if (!s.seen.delete(String(item.id))) continue;
-          onEvent(item,false);
-        }
-      }
       fresh(s, "received", list, onEvent);
+      if (s.importKnown) for(const e of list) onEvent(e,false,true);
     });
     // Include unwatched repositories in a bounded round robin.
     let cursor = s.eventCursor || 0;
@@ -463,6 +459,7 @@ async function refresh(s, manual = false) {
           fresh(s, "repo:" + repo, changes, (e, live) =>
             onEvent(e, live || Date.parse(e.created_at) > s.started),
           );
+          if(s.importKnown) for (const e of changes) onEvent(e,false,true);
         }, false);
       }
     }
@@ -473,11 +470,11 @@ async function refresh(s, manual = false) {
           ...n,
           id: n.id + "@" + n.updated_at,
         }));
-        fresh(s, "notes", notes, (e, live) => {
+        const note = (e, live) => {
           let repo = e.repository.full_name,
             num = Number(e.subject.url?.split("/").pop()) || null;
           if (
-            !live ||
+            (!live && s.cutoff && !(Date.parse(e.updated_at)>s.cutoff)) ||
             !allNames.has(repo) ||
             covered.has(repo + "/" + num) ||
             e.subject.type === "Release"
@@ -497,10 +494,13 @@ async function refresh(s, manual = false) {
             repo,
             e.subject.title,
             num,
-            true,
+            live,
             Date.parse(e.updated_at),
+            "note:"+e.id,
           );
-        });
+        };
+        fresh(s,"notes",notes,note);
+        if(s.importKnown) for(const e of notes) note(e,false);
       });
     }
     let len = rows.length,
@@ -554,7 +554,6 @@ async function refresh(s, manual = false) {
       queue = queue.filter((e) => e.user !== user);
       s.rows = [];
       s.last = null;
-      s.feed = [];
       s.issueCache.clear();
       s.metrics.clear();
       if (current === user) {
@@ -572,6 +571,10 @@ async function refresh(s, manual = false) {
       }
     }
   } finally {
+    if (s.last && sessions.get(user) === s) {
+      await saveHistory(s,true);
+      s.importKnown=false;
+    }
     s.busy = false;
     if (s.last && sessions.get(user) === s) await syncMonitor(s);
     if (user === current && sessions.get(user) === s) {
@@ -581,8 +584,10 @@ async function refresh(s, manual = false) {
   }
 }
 function activeFeed() {
+  const oldest=nextHistorySession()?.more[0] || 0;
   return users
     .flatMap((u) => sessions.get(u.login)?.feed || [])
+    .filter(e=>e.time>=oldest)
     .sort((a, b) => b.time - a.time);
 }
 function testPopup(r) {

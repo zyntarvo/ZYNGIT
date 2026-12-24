@@ -29,6 +29,8 @@ pub struct Settings {
     pub sound: bool,
     pub notices: bool,
     pub accounts: HashMap<String, Vec<String>>,
+    #[serde(default)]
+    pub ids: HashMap<String, u64>,
 }
 #[derive(Debug, Clone)]
 pub struct Alert {
@@ -36,15 +38,21 @@ pub struct Alert {
     pub repo: String,
     pub body: String,
     pub number: Option<u64>,
+    pub source: Option<(String, String)>,
 }
 impl Alert {
     fn new(kind: &'static str, repo: &str, body: String, number: Option<u64>) -> Self {
         Self {
             kind,
+            source: None,
             repo: repo.to_owned(),
             body,
             number,
         }
+    }
+    fn origin(mut self, key: String, stamp: &Value) -> Self {
+        self.source = Some((key, text(stamp).to_owned()));
+        self
     }
     pub fn payload(&self, user: &str, en: bool) -> Value {
         let (icon, color, title, ru) = match self.kind {
@@ -235,12 +243,15 @@ impl Checkpoint {
                     covered.insert((name.to_string(), number));
                 }
                 let label = number.map(|x| format!(" · #{x}")).unwrap_or_default();
-                alerts.push(Alert::new(
-                    kind,
-                    name,
-                    format!("@{}{label}", text(&e["actor"]["login"])),
-                    number,
-                ));
+                alerts.push(
+                    Alert::new(
+                        kind,
+                        name,
+                        format!("@{}{label}", text(&e["actor"]["login"])),
+                        number,
+                    )
+                    .origin(format!("event:{id}"), &e["created_at"]),
+                );
             }
         }
         self.seen.drain(..self.seen.len().saturating_sub(4000));
@@ -272,12 +283,10 @@ impl Checkpoint {
                     "Issue" => "issue",
                     _ => "update",
                 };
-                alerts.push(Alert::new(
-                    kind,
-                    name,
-                    text(&subject["title"]).into(),
-                    number,
-                ))
+                alerts.push(
+                    Alert::new(kind, name, text(&subject["title"]).into(), number)
+                        .origin(format!("note:{}", id(note)), &note["updated_at"]),
+                )
             }
         }
         let batch = if n <= 30 {
